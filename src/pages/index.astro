@@ -1,0 +1,280 @@
+---
+/**
+ * Home (`/`) — PRD 24.2 level 1: links down to every hub.
+ * Composition follows DESIGN.md: centered hero on the dark shell, a two-card
+ * feature band, then a denser catalog that hands authority to each hub.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+
+const hubs = [
+  {
+    title: 'Product',
+    links: [
+      { label: 'Features', href: '/features' },
+      { label: 'How it works', href: '/how-it-works' },
+      { label: 'Compare quotes', href: '/product/compare-quotes' },
+      { label: 'Vendor replies', href: '/product/vendor-replies' },
+      { label: 'Screenshots', href: '/product/screenshots' },
+      { label: 'Pricing', href: '/pricing' },
+    ],
+  },
+  {
+    title: 'Solutions',
+    links: [
+      { label: 'Small business', href: '/solutions/small-business' },
+      { label: 'Procurement teams', href: '/solutions/procurement-teams' },
+      { label: 'Freelancers and events', href: '/solutions/freelancers-events' },
+      { label: 'Printing and packaging', href: '/solutions/printing-packaging' },
+      { label: 'IT hardware', href: '/solutions/it-hardware' },
+    ],
+  },
+  {
+    title: 'Resources',
+    links: [
+      { label: 'Blog', href: '/blog' },
+      { label: 'Guides', href: '/guides' },
+      { label: 'FAQ', href: '/faq' },
+      { label: 'Changelog', href: '/changelog' },
+      { label: 'Sitemap', href: '/sitemap' },
+    ],
+  },
+  {
+    title: 'Company',
+    links: [
+      { label: 'About F9XR Team', href: '/company/about' },
+      { label: 'Contact', href: '/company/contact' },
+      { label: 'Privacy', href: '/legal/privacy' },
+      { label: 'Terms', href: '/legal/terms' },
+    ],
+  },
+];
+
+const steps = [
+  {
+    title: 'Describe what you need',
+    body: 'Type it the way you would tell a colleague: quantity, spec, place and date. F9XR\'s Quotyy turns that into a structured request you can edit.',
+  },
+  {
+    title: 'Drop in the quotes',
+    body: 'PDFs, scans, spreadsheets, pasted email text. Each quote is extracted into one schema, with every number traced back to its source.',
+  },
+  {
+    title: 'Compare the real cost',
+    body: 'Landed total, lead time, payment terms and warranty in one table. A ranked recommendation shows the numbers it used.',
+  },
+];
+
+const features = [
+  {
+    icon: 'file-text' as const,
+    title: 'Every quote, one shape',
+    body: 'A vendor PDF, a scanned image and a pasted email become the same structured line items. Prices are re-computed by code, never by the model, and any arithmetic mismatch is flagged before you trust it.',
+    points: [
+      'Field-level confidence on every extracted value',
+      'Click a value to see where it came from',
+      'Vendor line items matched to what you asked for',
+    ],
+  },
+  {
+    icon: 'scale' as const,
+    title: 'A recommendation you can defend',
+    body: 'Landed total cost, delivery against your deadline, payment terms and warranty, scored with weights you control. The cheapest quote and the best-value quote are always shown separately.',
+    points: [
+      'Adjustable criteria weights',
+      'Anomalies, expired quotes and gaps flagged',
+      'The reasoning cites the quote data it used',
+    ],
+  },
+];
+---
+
+<BaseLayout
+  description={site.description}
+  path="/"
+  image="default"
+  jsonLd={[
+    {
+      '@type': 'FAQPage',
+      '@id': 'https://quotyy.f9xr.org/#home-faq',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: "Does F9XR's Quotyy store my vendor quotes?",
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: "No. Quotes, extractions and comparisons live in your own Puter account. F9XR Team does not store or read customer quotes.",
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'Which file types can I upload?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'PDF, PNG and JPG scans, XLSX, CSV, DOCX and pasted text.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'Do vendors need an account to reply?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'No. Vendors reply by email with their quote attached, and the file is extracted into the request.',
+          },
+        },
+      ],
+    },
+  ]}
+>
+  <section class="hero">
+    <div class="shell hero__inner">
+      <p class="chip">
+        <Icon name="sparkles" size={14} />
+        AI extraction, human review
+      </p>
+      <h1 class="hero__title">
+        <span class="hero__title-line hero__title-line--accent">Every vendor quote,</span>
+        <span class="hero__title-line">compared in one table.</span>
+      </h1>
+      <p class="hero__sub">
+        Buying anything means chasing quotes across email, WhatsApp and PDFs, then
+        re-keying them into a spreadsheet. F9XR's Quotyy reads every quote, normalises
+        it, counts the true landed cost and tells you which one is actually best — with
+        the numbers shown.
+      </p>
+      <div class="hero__actions">
+        <a class="btn btn--primary btn--lg" href="/app">
+          Start free
+          <Icon name="arrow-right" size={18} />
+        </a>
+        <a class="btn btn--outline btn--lg" href="/how-it-works">See how it works</a>
+      </div>
+      <p class="hero__note">
+        No card. Your quotes stay in your own account. Export everything, any time.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="features-title">
+    <div class="shell stack stack--loose">
+      <div class="section-head">
+        <p class="eyebrow">Why it works</p>
+        <h2 id="features-title">The cheapest quote is rarely the cheapest outcome</h2>
+        <p class="lede">
+          Hidden tax, delivery, installation and payment terms decide the real price.
+          Extraction and scoring are separate jobs here, so the maths is never done by a
+          language model.
+        </p>
+      </div>
+
+      <div class="grid grid--2">
+        {
+          features.map((feature) => (
+            <article class="card">
+              <span class="icon-stage">
+                <Icon name={feature.icon} size={24} />
+              </span>
+              <h3 class="card__title">{feature.title}</h3>
+              <p class="card__body">{feature.body}</p>
+              <ul role="list" class="check-list">
+                {feature.points.map((point) => (
+                  <li>
+                    <Icon name="check" size={16} />
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+              <div class="card__foot">
+                <a class="btn btn--outline btn--sm" href="/features">
+                  All features
+                  <Icon name="arrow-right" size={16} />
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" aria-labelledby="steps-title">
+    <div class="shell stack stack--loose">
+      <div class="section-head">
+        <p class="eyebrow">How it works</p>
+        <h2 id="steps-title">Three steps, five minutes of your time</h2>
+      </div>
+      <div class="steps">
+        {
+          steps.map((step, index) => (
+            <article class="step">
+              <span class="step__num" aria-hidden="true">
+                {index + 1}
+              </span>
+              <h3 class="card__title">{step.title}</h3>
+              <p class="card__body">{step.body}</p>
+            </article>
+          ))
+        }
+      </div>
+      <p>
+        <a class="btn btn--quiet" href="/how-it-works">
+          Walk through the full flow
+          <Icon name="arrow-right" size={16} />
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="catalog-title">
+    <div class="shell stack stack--loose">
+      <div class="section-head">
+        <p class="eyebrow">Explore</p>
+        <h2 id="catalog-title">Everything on this site</h2>
+        <p class="lede">
+          Features and behaviour, the audience pages, the writing, and the people behind
+          the product.
+        </p>
+      </div>
+      <div class="catalog">
+        {
+          hubs.map((hub) => (
+            <nav class="catalog__lane" aria-label={hub.title}>
+              <h3 class="catalog__label">{hub.title}</h3>
+              <ul role="list" class="catalog__list">
+                {hub.links.map((link) => (
+                  <li>
+                    <a class="catalog__link" href={link.href}>
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight cta-band" aria-labelledby="home-cta">
+    <div class="shell">
+      <div class="cta-band__inner">
+        <div>
+          <h2 id="home-cta">Bring three quotes. Keep your afternoon.</h2>
+          <p class="lede">
+            Upload what you already have and see the comparison before you send a single
+            email.
+          </p>
+        </div>
+        <div class="cta-band__actions">
+          <a class="btn btn--primary" href="/app">
+            Open the app
+            <Icon name="arrow-right" size={18} />
+          </a>
+          <a class="btn btn--outline" href="/pricing">See pricing</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

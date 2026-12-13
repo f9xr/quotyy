@@ -1,0 +1,153 @@
+---
+/**
+ * Lucide icon (PRD 22.3).
+ *
+ * Icons are imported as raw SVG at build time, so the output is inline markup
+ * with zero JavaScript. Only the icons this project actually uses are in the
+ * map — importing the whole set would bloat the build.
+ *
+ * Rules: 1.5px stroke, 20px default, `aria-hidden` when decorative and a
+ * label when the icon is the only content of a control.
+ */
+import arrowRight from 'lucide-static/icons/arrow-right.svg?raw';
+import arrowLeft from 'lucide-static/icons/arrow-left.svg?raw';
+import arrowUpRight from 'lucide-static/icons/arrow-up-right.svg?raw';
+import search from 'lucide-static/icons/search.svg?raw';
+import menu from 'lucide-static/icons/menu.svg?raw';
+import x from 'lucide-static/icons/x.svg?raw';
+import sun from 'lucide-static/icons/sun.svg?raw';
+import moon from 'lucide-static/icons/moon.svg?raw';
+import chevronDown from 'lucide-static/icons/chevron-down.svg?raw';
+import chevronRight from 'lucide-static/icons/chevron-right.svg?raw';
+import chevronLeft from 'lucide-static/icons/chevron-left.svg?raw';
+import check from 'lucide-static/icons/check.svg?raw';
+import circleCheck from 'lucide-static/icons/circle-check.svg?raw';
+import alertTriangle from 'lucide-static/icons/alert-triangle.svg?raw';
+import info from 'lucide-static/icons/info.svg?raw';
+import upload from 'lucide-static/icons/upload.svg?raw';
+import download from 'lucide-static/icons/download.svg?raw';
+import sparkles from 'lucide-static/icons/sparkles.svg?raw';
+import lock from 'lucide-static/icons/lock.svg?raw';
+import plus from 'lucide-static/icons/plus.svg?raw';
+import trash2 from 'lucide-static/icons/trash-2.svg?raw';
+import settings from 'lucide-static/icons/settings.svg?raw';
+import externalLink from 'lucide-static/icons/external-link.svg?raw';
+import layers from 'lucide-static/icons/layers.svg?raw';
+import workflow from 'lucide-static/icons/workflow.svg?raw';
+import table from 'lucide-static/icons/table.svg?raw';
+import table2 from 'lucide-static/icons/table-2.svg?raw';
+import inbox from 'lucide-static/icons/inbox.svg?raw';
+import image from 'lucide-static/icons/image.svg?raw';
+import store from 'lucide-static/icons/store.svg?raw';
+import building from 'lucide-static/icons/building.svg?raw';
+import briefcase from 'lucide-static/icons/briefcase.svg?raw';
+import packageIcon from 'lucide-static/icons/package.svg?raw';
+import cpu from 'lucide-static/icons/cpu.svg?raw';
+import newspaper from 'lucide-static/icons/newspaper.svg?raw';
+import bookOpen from 'lucide-static/icons/book-open.svg?raw';
+import helpCircle from 'lucide-static/icons/help-circle.svg?raw';
+import history from 'lucide-static/icons/history.svg?raw';
+import mapIcon from 'lucide-static/icons/map.svg?raw';
+import users from 'lucide-static/icons/users.svg?raw';
+import mail from 'lucide-static/icons/mail.svg?raw';
+import shield from 'lucide-static/icons/shield.svg?raw';
+import fileText from 'lucide-static/icons/file-text.svg?raw';
+import fileSpreadsheet from 'lucide-static/icons/file-spreadsheet.svg?raw';
+import tag from 'lucide-static/icons/tag.svg?raw';
+import scale from 'lucide-static/icons/scale.svg?raw';
+import calculator from 'lucide-static/icons/calculator.svg?raw';
+import clock from 'lucide-static/icons/clock.svg?raw';
+import percent from 'lucide-static/icons/percent.svg?raw';
+import quote from 'lucide-static/icons/quote.svg?raw';
+import loaderCircle from 'lucide-static/icons/loader-circle.svg?raw';
+
+const ICONS = {
+  'arrow-right': arrowRight,
+  'arrow-left': arrowLeft,
+  'arrow-up-right': arrowUpRight,
+  search,
+  menu,
+  x,
+  sun,
+  moon,
+  'chevron-down': chevronDown,
+  'chevron-right': chevronRight,
+  'chevron-left': chevronLeft,
+  check,
+  'circle-check': circleCheck,
+  'alert-triangle': alertTriangle,
+  info,
+  upload,
+  download,
+  sparkles,
+  lock,
+  plus,
+  'trash-2': trash2,
+  settings,
+  'external-link': externalLink,
+  layers,
+  workflow,
+  table,
+  'table-2': table2,
+  inbox,
+  image,
+  store,
+  building,
+  briefcase,
+  package: packageIcon,
+  cpu,
+  newspaper,
+  'book-open': bookOpen,
+  'help-circle': helpCircle,
+  history,
+  map: mapIcon,
+  users,
+  mail,
+  shield,
+  'file-text': fileText,
+  'file-spreadsheet': fileSpreadsheet,
+  tag,
+  scale,
+  calculator,
+  clock,
+  percent,
+  quote,
+  'loader-circle': loaderCircle,
+} as const;
+
+export type IconName = keyof typeof ICONS;
+
+interface Props {
+  name: IconName;
+  /** Pixel size; Lucide is designed on a 24px grid. */
+  size?: number;
+  strokeWidth?: number;
+  class?: string;
+  /** Accessible name. Omit for decorative icons (the default). */
+  label?: string;
+}
+
+const { name, size = 20, strokeWidth = 1.5, class: className, label } = Astro.props;
+
+const raw = ICONS[name] ?? ICONS['info'];
+
+const svg = raw
+  .replace(/<!--[\s\S]*?-->/g, '')
+  .replace(/width="24"/, `width="${size}"`)
+  .replace(/height="24"/, `height="${size}"`)
+  .replace(/stroke-width="2"/, `stroke-width="${strokeWidth}"`)
+  .replace(
+    '<svg',
+    label
+      ? `<svg role="img" aria-label="${label.replace(/"/g, '&quot;')}"`
+      : '<svg aria-hidden="true" focusable="false"'
+  )
+  .replace(
+    'class="lucide',
+    `class="lucide ${className ? `${className} ` : ''}`
+  )
+  .replace(/\s*\n\s*/g, ' ')
+  .trim();
+---
+
+<Fragment set:html={svg} />

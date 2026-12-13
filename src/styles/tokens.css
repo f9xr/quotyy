@@ -1,0 +1,174 @@
+/* ==========================================================================
+   F9XR's Quotyy — design tokens
+   Source of truth: DESIGN.md (visual) + PRD 22.1/FR-9.2 (no hard-coded values).
+   Components must use these custom properties only. Never hard-code a colour,
+   font size, radius, spacing step or duration inside a component.
+
+   DESIGN.md describes developer.chrome.com: a dark developer hub with
+   charcoal surfaces, bright blue interactions, large soft geometry and a
+   single sans family. That is our default shell. PRD FR-9.15 also requires a
+   light theme with a manual toggle, so light mode is provided as an explicit
+   opt-in that keeps the same relationship (neutral field + one blue accent);
+   dark remains the default surface, per DESIGN.md "Preserve / Avoid".
+   ========================================================================== */
+
+:root {
+  /* ---- Font family ------------------------------------------------------
+     DESIGN.md specifies "Google Sans 18 Pt". That face is not publicly
+     licensable for web use, so we declare it first (it will apply on any
+     machine that has it, and for a licensed webfont once one is added) and
+     fall back to a metrically close, system-available stack. One family only:
+     DESIGN.md "Avoid adding a second font family to create faux variety". */
+  --font-sans: 'Google Sans 18 Pt', 'Google Sans', 'Product Sans',
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, 'Helvetica Neue',
+    Arial, 'Noto Sans', sans-serif;
+
+  /* ---- Type scale (DESIGN.md Typography table / 22.2) ---- */
+  --font-size-hero-display: 6rem; /* 96px */
+  --font-size-page-display: 3rem; /* 48px */
+  --font-size-section-display: 1.75rem; /* 28px */
+  --font-size-body: 1rem; /* 16px */
+  --font-size-nav: 0.875rem; /* 14px */
+  --font-size-dense-label: 0.8125rem; /* 13px */
+  --font-size-micro: 0.75rem; /* 12px */
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
+
+  --line-height-hero-display: 1.1;
+  --line-height-page-display: 1.25;
+  --line-height-section-display: 1.29;
+  --line-height-body: 1.5;
+  --line-height-nav: 1.43;
+  --line-height-dense-label: 1.85;
+  --line-height-micro: 1.33;
+
+  --tracking-normal: 0em;
+
+  /* ---- Spacing: 8-pt scale, with a 4px half step (PRD 22.2) ---- */
+  --space-0-5: 0.25rem; /* 4 */
+  --space-1: 0.5rem; /* 8 */
+  --space-1-5: 0.75rem; /* 12 */
+  --space-2: 1rem; /* 16 */
+  --space-3: 1.5rem; /* 24 */
+  --space-4: 2rem; /* 32 */
+  --space-5: 2.5rem; /* 40 */
+  --space-6: 3rem; /* 48 */
+  --space-7: 3.375rem; /* 54 — section separation in DESIGN.md */
+  --space-8: 4.5rem; /* 72 */
+  --space-9: 6rem; /* 96 */
+
+  /* ---- Radii (DESIGN.md Visual language) ---- */
+  --radius-xs: 0.25rem; /* 4 — utility marks */
+  --radius-sm: 0.5rem; /* 8 — compact controls */
+  --radius-md: 0.75rem; /* 12 — inputs, small cards */
+  --radius-panel: 1.5rem; /* 24 — feature cards / panels */
+  --radius-pill: 999px; /* buttons, chips, pills */
+
+  /* ---- Borders ---- */
+  --border-hairline: 1px;
+  --border-width-thick: 2px;
+
+  /* ---- Motion (PRD 22.2, 27) ---- */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --duration-fast: 120ms;
+  --duration-base: 220ms;
+  --duration-slow: 320ms;
+
+  /* ---- Layout ---- */
+  --measure-prose: 70ch; /* PRD 22.2 maximum line length */
+  --width-content: 75rem; /* 1200 — centered wide column */
+  --width-wide: 87.5rem; /* 1400 */
+  --width-narrow: 40rem;
+  --gutter-page: var(--space-3);
+  --footer-h: 28rem; /* measured at runtime, PRD 24.3 */
+  --navbar-h: 4rem;
+
+  /* ---- Focus ring (PRD 32 accessibility) ---- */
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   Dark (default) — DESIGN.md "Core interface colors"
+   -------------------------------------------------------------------------- */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --canvas: #202124;
+  --canvas-raised: #26282b; /* one step up: cards on the dark field */
+  --canvas-sunken: #17181a;
+  --rule-dark: #000000;
+  --ink: #000000;
+
+  --text: #f8f9fa;
+  --muted-text: #afb2b6;
+  --soft-text: #cad1dd;
+
+  --action: #4285f4;
+  --action-soft: #70b1ff;
+  --accent-deep: #1b3c72;
+
+  --border: #dedede;
+  --border-subtle: rgba(222, 222, 222, 0.16);
+  --border-strong: rgba(222, 222, 222, 0.32);
+
+  --surface-sunken: #17181a;
+  --surface-raised: #26282b;
+  --surface-tint: rgba(66, 133, 244, 0.12);
+
+  --link: var(--action-soft);
+  --link-hover: #a8ccff;
+
+  --shadow-none: none; /* DESIGN.md: avoid heavy shadows */
+
+  --checker: rgba(248, 249, 250, 0.1);
+}
+
+/* --------------------------------------------------------------------------
+   Light (opt-in via the theme toggle, FR-9.15)
+   Derived from the same palette so tone does not change between themes.
+   -------------------------------------------------------------------------- */
+[data-theme='light'] {
+  color-scheme: light;
+
+  --canvas: #ffffff;
+  --canvas-raised: #f5f6f8;
+  --canvas-sunken: #eef0f3;
+  --rule-dark: #202124;
+  --ink: #ffffff;
+
+  --text: #202124;
+  --muted-text: #5f6368;
+  --soft-text: #3c4043;
+
+  --action: #1b63d6; /* darkened action for AA contrast on white */
+  --action-soft: #1b3c72;
+  --accent-deep: #1b3c72;
+
+  --border: #202124;
+  --border-subtle: rgba(32, 33, 36, 0.14);
+  --border-strong: rgba(32, 33, 36, 0.32);
+
+  --surface-sunken: #f1f3f4;
+  --surface-raised: #ffffff;
+  --surface-tint: rgba(27, 99, 214, 0.08);
+
+  --link: #1b63d6;
+  --link-hover: #174ea6;
+
+  --shadow-none: none;
+
+  --checker: rgba(32, 33, 36, 0.08);
+}
+
+/* Reduced motion: no animation anywhere (PRD 22.2, 27.2.7, 32). */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}

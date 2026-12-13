@@ -1,0 +1,125 @@
+---
+/**
+ * DocLayout — persistent frame for every content page (marketing, hubs, guides,
+ * blog, legal). Provides the breadcrumb trail, the page head, the prose body,
+ * series navigation and the related-links block that keeps the hub-and-spoke
+ * link graph closed (PRD 24.2).
+ */
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import RelatedLinks from '../components/RelatedLinks.astro';
+import Icon from '../components/Icon.astro';
+
+interface Link {
+  label: string;
+  href: string;
+  description?: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  /** Breadcrumb trail below Home, excluding the current page's own label. */
+  crumbs?: { label: string; href?: string }[];
+  /** Label used for this page in the breadcrumb and BreadcrumbList (defaults to title). */
+  crumbLabel?: string;
+  /** Optional eyebrow above the page title. */
+  eyebrow?: string;
+  /** Optional one-line summary under the title. */
+  lede?: string;
+  image?: string;
+  imageAlt?: string;
+  related?: Link[];
+  relatedTitle?: string;
+  prev?: Link;
+  next?: Link;
+  jsonLd?: Record<string, unknown>[];
+  noindex?: boolean;
+  type?: 'website' | 'article';
+  article?: { published: string; updated?: string; author?: string };
+  /** Optional aside shown to the right of the page head (e.g. a CTA card). */
+  wide?: boolean;
+}
+
+const {
+  title,
+  description,
+  path,
+  crumbs = [],
+  crumbLabel,
+  eyebrow,
+  lede,
+  image,
+  imageAlt,
+  related = [],
+  relatedTitle,
+  prev,
+  next,
+  jsonLd,
+  noindex,
+  type = 'website',
+  article,
+  wide = false,
+} = Astro.props;
+
+const currentLabel = crumbLabel ?? title;
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  ...crumbs,
+  { label: currentLabel },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  path={path}
+  image={image}
+  imageAlt={imageAlt}
+  noindex={noindex}
+  breadcrumbs={breadcrumbs}
+  jsonLd={jsonLd}
+  type={type}
+  article={article}
+>
+  <div class:list={['shell', wide ? 'shell--wide' : '']}>
+    <Breadcrumbs crumbs={[...crumbs, { label: currentLabel }]} />
+  </div>
+
+  <header class="page-head">
+    <div class:list={['shell', wide ? 'shell--wide' : '']}>
+      <div class="page-head__inner">
+        {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+        <h1>{title}</h1>
+        {lede && <p class="lede">{lede}</p>}
+      </div>
+    </div>
+  </header>
+
+  <div class:list={['shell', wide ? 'shell--wide' : '', 'doc-body']}>
+    <slot />
+    <RelatedLinks links={related} title={relatedTitle} prev={prev} next={next} />
+  </div>
+
+  <section class="section section--tight cta-band" aria-labelledby="doc-cta">
+    <div class="shell">
+      <div class="cta-band__inner">
+        <div>
+          <h2 id="doc-cta">Compare your next set of quotes</h2>
+          <p class="lede">
+            Describe what you need once, then read every vendor quote in one table with a
+            landed total, risks flagged and a recommendation that shows its reasoning.
+          </p>
+        </div>
+        <div class="cta-band__actions">
+          <a class="btn btn--primary" href="/app">
+            Start free
+            <Icon name="arrow-right" size={18} />
+          </a>
+          <a class="btn btn--outline" href="/how-it-works">See how it works</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

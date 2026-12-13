@@ -1,0 +1,92 @@
+---
+import DocLayout from '../layouts/DocLayout.astro';
+
+/** Changelog: product and site changes, newest first. */
+const releases = [
+  {
+    version: '0.1.0',
+    date: '2026-12-13',
+    title: 'The website',
+    note: 'First release of the public site.',
+    changes: [
+      'Astro static site on GitHub Pages with a single-source-of-truth brand file',
+      'Design tokens taken from DESIGN.md; light and dark themes with a manual toggle',
+      'Navbar with four dropdown menus, keyboard and screen-reader accessible',
+      'Client-side search built with Pagefind at deploy time',
+      'Keyboard shortcuts with a help dialog generated from one config file',
+      'View Transitions with persisted chrome and reduced-motion support',
+      'Privacy, terms, FAQ with structured data, and every required root file',
+      'Consistency and broken-link audits wired into CI',
+    ],
+  },
+  {
+    version: '0.1.0-alpha',
+    date: '2026-12-10',
+    title: 'Application shell',
+    note: 'Sign-in, storage and extraction skeleton on Puter.js.',
+    changes: [
+      'Sign in with Puter; requests, vendors and quotes stored in the user\'s own account',
+      'Provider interfaces for auth, AI, storage and database with a mock adapter for tests',
+      'Quote extraction through a single configured model, validated against a schema',
+      'Deterministic landed-cost and weighted scoring in plain code',
+    ],
+  },
+];
+
+const dateFormat = new Intl.DateTimeFormat('en-IN', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+---
+
+<DocLayout
+  title="Changelog"
+  description="What has shipped in F9XR's Quotyy, newest first: the public website, the application shell on Puter.js, and what is next."
+  path="/changelog"
+  crumbs={[{ label: 'Resources', href: '/blog' }]}
+  crumbLabel="Changelog"
+  eyebrow="Resources"
+  image="changelog"
+  imageAlt="The F9XR's Quotyy changelog"
+  related={[
+    { label: 'Blog', href: '/blog', description: 'Longer notes on the design decisions.' },
+    { label: 'Features', href: '/features', description: 'What the product does today.' },
+    { label: 'Contact', href: '/company/contact', description: 'Request something specific.' },
+  ]}
+>
+  <section aria-labelledby="planned">
+    <div class="section-head">
+      <h2 id="planned">Next</h2>
+      <p class="lede">
+        Automated RFQ sending, vendor reply links and inbound email are the next release,
+        pending a decision on how a vendor replies without an account.
+      </p>
+    </div>
+  </section>
+
+  <section aria-labelledby="history">
+    <h2 id="history" class="visually-hidden">Release history</h2>
+    <ol role="list" class="release-list">
+      {
+        releases.map((release) => (
+          <li class="release">
+            <div class="release__head">
+              <h3 class="release__title">{release.title}</h3>
+              <p class="micro">
+                <span class="badge">{release.version}</span>{' '}
+                <time datetime={release.date}>{dateFormat.format(new Date(release.date))}</time>
+              </p>
+            </div>
+            <p class="release__note">{release.note}</p>
+            <ul class="release__changes">
+              {release.changes.map((change) => (
+                <li>{change}</li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+</DocLayout>

@@ -1,0 +1,149 @@
+---
+import DocLayout from '../layouts/DocLayout.astro';
+import Icon from '../components/Icon.astro';
+
+const groups = [
+  {
+    eyebrow: 'Extraction',
+    title: 'Reading quotes that were never designed to be read',
+    lede: 'Vendors send what is convenient for them: a scan, a spreadsheet with merged cells, a price buried in an email signature. Extraction turns all of it into one schema.',
+    items: [
+      {
+        icon: 'file-text' as const,
+        title: 'Nine formats, one shape',
+        body: 'PDF, scanned PNG or JPG, XLSX, CSV, DOCX and pasted text go in. Line items, tax, shipping, discounts, validity, payment terms, lead time and warranty come out as structured fields.',
+      },
+      {
+        icon: 'table' as const,
+        title: 'Line items matched to the request',
+        body: 'A vendor writing "A5 booklet, 4pp, matte" is matched to your "500 x A5 4-page brochure, matt lamination". Unmatched, extra and missing items are flagged instead of quietly ignored.',
+      },
+      {
+        icon: 'calculator' as const,
+        title: 'Units and currency normalised',
+        body: 'Dozen versus pieces, kg versus g, a quote in USD when your base is INR. Normalisation runs in code so the same numbers survive every comparison.',
+      },
+      {
+        icon: 'percent' as const,
+        title: 'Arithmetic checked, not trusted',
+        body: 'Quantities times unit price are recomputed independently. When a vendor total does not match its own lines, you get a flag before the number reaches a ranking.',
+      },
+    ],
+  },
+  {
+    eyebrow: 'Comparison',
+    title: 'Landed cost, weights and a recommendation that explains itself',
+    lede: 'Every criterion is normalised across the vendors in the comparison, then weighted. You can change the weights, or switch to lowest price only.',
+    items: [
+      {
+        icon: 'scale' as const,
+        title: 'True landed total',
+        body: 'Items plus tax, shipping, installation and fees, minus discounts, converted to your base currency at the rate on the quote date. Shown next to the headline price so the gap is visible.',
+      },
+      {
+        icon: 'layers' as const,
+        title: 'Best value, not just cheapest',
+        body: 'Cost carries the most weight by default, then delivery against your date, payment terms, warranty and vendor history. The cheapest option is always listed separately.',
+      },
+      {
+        icon: 'alert-triangle' as const,
+        title: 'Risks surfaced early',
+        body: 'Expired quotes, missing tax or shipping, outlier prices and quotes that omit a requested item are flagged and held out of the default ranking.',
+      },
+      {
+        icon: 'sparkles' as const,
+        title: 'Plain-language reasoning',
+        body: 'The summary may only cite values that exist in the structured quote data. When it says a quote wins on lead time, you can click through to the field it came from.',
+      },
+    ],
+  },
+  {
+    eyebrow: 'Decision and handoff',
+    title: 'An audit trail you can put in front of a finance team',
+    lede: 'Procurement decisions are questioned later. The record should answer who was asked, who replied and why the winner won.',
+    items: [
+      {
+        icon: 'circle-check' as const,
+        title: 'Record the decision',
+        body: 'Mark a vendor as selected and write the reason. The comparison, weights, quotes and decision are kept together for that request.',
+      },
+      {
+        icon: 'download' as const,
+        title: 'PDF and CSV export',
+        body: 'A printable comparison with the weights, the landed totals and the reasoning, plus a spreadsheet of every line item for your own analysis.',
+      },
+      {
+        icon: 'history' as const,
+        title: 'Revised quotes keep their history',
+        body: 'A vendor who sends a second version creates a new version of the same quote. The earlier figures stay visible instead of being overwritten.',
+      },
+      {
+        icon: 'lock' as const,
+        title: 'Your data, your account',
+        body: 'Quotes and comparisons live in your own Puter account. F9XR Team does not store or read them, and everything can be exported as JSON, CSV or PDF.',
+      },
+    ],
+  },
+];
+---
+
+<DocLayout
+  title="Features"
+  description="AI extraction for messy vendor quotes, landed total cost, weighted ranking with an explained recommendation, anomaly flags and PDF or CSV export."
+  path="/features"
+  crumbs={[{ label: 'Product', href: '/features' }]}
+  eyebrow="Product"
+  image="features"
+  imageAlt="Feature overview for F9XR's Quotyy: extraction, comparison and export"
+  related={[
+    {
+      label: 'Compare quotes',
+      href: '/product/compare-quotes',
+      description: 'What the side-by-side table actually shows.',
+    },
+    {
+      label: 'How it works',
+      href: '/how-it-works',
+      description: 'Three steps from a plain-language need to a ranked result.',
+    },
+    {
+      label: 'Vendor replies',
+      href: '/product/vendor-replies',
+      description: 'How vendors send a quote without creating an account.',
+    },
+  ]}
+>
+  {
+    groups.map((group) => (
+      <section aria-labelledby={group.title.replace(/\s+/g, '-').toLowerCase()}>
+        <div class="section-head">
+          <p class="eyebrow">{group.eyebrow}</p>
+          <h2 id={group.title.replace(/\s+/g, '-').toLowerCase()}>{group.title}</h2>
+          <p class="lede">{group.lede}</p>
+        </div>
+        <div class="grid grid--2 feature-grid">
+          {group.items.map((item) => (
+            <article class="card">
+              <span class="icon-stage icon-stage--sm">
+                <Icon name={item.icon} size={20} />
+              </span>
+              <h3 class="card__title card__title--sm">{item.title}</h3>
+              <p class="card__body">{item.body}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))
+  }
+
+  <section class="prose" aria-labelledby="limits">
+    <h2 id="limits">What F9XR's Quotyy deliberately does not do</h2>
+    <ul>
+      <li>It does not sell, list or recommend vendor inventory. It is not a marketplace.</li>
+      <li>It does not process payments, raise purchase orders or send invoices.</li>
+      <li>It does not negotiate with vendors on your behalf.</li>
+      <li>It does not guarantee a vendor's price. It reports what the vendor quoted, and flags what is missing.</li>
+      <li>It does not compute a final price with a language model. All arithmetic runs in code.</li>
+    </ul>
+  </section>
+</DocLayout>

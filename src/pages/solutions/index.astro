@@ -1,0 +1,53 @@
+---
+/**
+ * Solutions hub (PRD 24.2 level 2): lists and describes every child page.
+ */
+import DocLayout from '../../layouts/DocLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { solutions } from '../../data/solutions';
+---
+
+<DocLayout
+  title="Solutions"
+  description="F9XR's Quotyy for small businesses, procurement teams, freelancers and event planners, printing and packaging buyers, and IT hardware purchasing."
+  path="/solutions"
+  crumbs={[{ label: 'Solutions', href: '/solutions' }]}
+  eyebrow="Solutions"
+  image="solutions"
+  imageAlt="Solutions by audience and industry"
+  related={[
+    { label: 'Features', href: '/features', description: 'What the product does, in detail.' },
+    {
+      label: 'How it works',
+      href: '/how-it-works',
+      description: 'The flow from need to ranked comparison.',
+    },
+    { label: 'Pricing', href: '/pricing', description: 'Free to start, plans in validation.' },
+  ]}
+>
+  <section aria-labelledby="audiences">
+    <div class="section-head">
+      <h2 id="audiences">Who it is for</h2>
+      <p class="lede">
+        The same core product, read through five different buying habits. Pick the one
+        closest to yours; each page covers the specific mess that audience deals with.
+      </p>
+    </div>
+    <div class="grid grid--2 solution-grid">
+      {
+        solutions.map((solution) => (
+          <a class="card card--link" href={`/solutions/${solution.slug}`}>
+            <span class="icon-stage icon-stage--sm">
+              <Icon name={solution.icon} size={20} />
+            </span>
+            <h3 class="card__title card__title--sm">{solution.navLabel}</h3>
+            <p class="card__body">{solution.lede}</p>
+            <span class="related__arrow" aria-hidden="true">
+              <Icon name="arrow-right" size={16} />
+            </span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</DocLayout>

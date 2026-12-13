@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 128" width="640" height="128" role="img" aria-label="F9XR's Quotyy">
+  <rect width="128" height="128" rx="30" fill="#202124"/>
+  <rect x="28" y="32" width="28" height="64" rx="6" fill="#70B1FF"/>
+  <rect x="64" y="47" width="28" height="49" rx="6" fill="#4285F4"/>
+  <circle cx="42" cy="88" r="5" fill="#202124"/>
+  <circle cx="78" cy="88" r="5" fill="#202124"/>
+  <text x="152" y="84" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="52" font-weight="700" fill="#F8F9FA" letter-spacing="-1">F9XR&apos;s <tspan fill="#70B1FF">Quotyy</tspan></text>
+</svg>

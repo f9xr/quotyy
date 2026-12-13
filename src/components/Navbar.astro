@@ -1,0 +1,203 @@
+---
+/**
+ * Navbar (PRD 24.1).
+ *
+ * Logo left, primary links centre, search + theme + "Get started" right.
+ * Four dropdowns use the disclosure pattern: <button aria-expanded
+ * aria-controls> plus a list of links, opened on hover and focus, closed on
+ * Esc, outside click and route change (all handled in src/scripts/site.ts).
+ */
+import Icon from './Icon.astro';
+import { navigation, site } from '../data/site';
+
+const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
+
+function slug(label: string) {
+  return label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+}
+
+function isActive(href?: string) {
+  if (!href) return false;
+  const clean = href.replace(/\/$/, '') || '/';
+  return pathname === clean || (clean !== '/' && pathname.startsWith(`${clean}/`));
+}
+---
+
+<header class="site-header" data-header transition:persist="site-header">
+  <div class="shell site-header__inner">
+    <a class="site-logo" href="/" aria-label={`${site.name} home`}>
+      <svg
+        class="site-logo__mark"
+        viewBox="0 0 512 512"
+        width="28"
+        height="28"
+        aria-hidden="true"
+        focusable="false"
+        transition:name="site-logo"
+      >
+        <rect width="512" height="512" rx="120" fill="#202124"></rect>
+        <rect x="112" y="128" width="112" height="256" rx="24" fill="#70B1FF"></rect>
+        <rect x="256" y="188" width="112" height="196" rx="24" fill="#4285F4"></rect>
+        <circle cx="168" cy="352" r="20" fill="#202124"></circle>
+        <circle cx="312" cy="352" r="20" fill="#202124"></circle>
+      </svg>
+      <span class="site-logo__name">F9XR's <em>Quotyy</em></span>
+    </a>
+
+    <nav class="nav" aria-label="Primary">
+      <ul role="list" class="nav__list">
+        {
+          navigation.map((entry) => (
+            <li class="nav__item">
+              {entry.items ? (
+                <>
+                  <button
+                    type="button"
+                    class="nav__trigger"
+                    data-dropdown-trigger
+                    aria-expanded="false"
+                    aria-controls={`nav-panel-${slug(entry.label)}`}
+                  >
+                    {entry.label}
+                    <Icon name="chevron-down" size={14} />
+                  </button>
+                  <div
+                    class="nav__panel"
+                    id={`nav-panel-${slug(entry.label)}`}
+                    data-dropdown-panel
+                    data-open="false"
+                  >
+                    {entry.items.map((item) => (
+                      <a class="nav__panel-item" href={item.href}>
+                        <span class="nav__panel-icon">
+                          <Icon name={item.icon ?? 'layers'} size={18} />
+                        </span>
+                        <span>
+                          <span class="nav__panel-title">{item.label}</span>
+                          <span class="nav__panel-desc">{item.description}</span>
+                        </span>
+                      </a>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <a
+                  class="nav__link"
+                  href={entry.href}
+                  aria-current={isActive(entry.href) ? 'page' : undefined}
+                >
+                  {entry.label}
+                </a>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="site-header__actions">
+      <button
+        type="button"
+        class="icon-btn"
+        data-open-search
+        aria-label="Search this site"
+        title="Search (press /)"
+      >
+        <Icon name="search" size={20} />
+      </button>
+
+      <button
+        type="button"
+        class="icon-btn"
+        data-theme-toggle
+        aria-pressed="false"
+        aria-label="Switch to light theme"
+        title="Toggle theme (press T)"
+      >
+        <span class="theme-icon theme-icon--dark"><Icon name="sun" size={20} /></span>
+        <span class="theme-icon theme-icon--light"><Icon name="moon" size={20} /></span>
+      </button>
+
+      <a class="btn btn--primary btn--sm site-header__cta" href="/app">Start free</a>
+
+      <button
+        type="button"
+        class="icon-btn nav-toggle"
+        data-nav-toggle
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+        aria-label="Open menu"
+      >
+        <Icon name="menu" size={22} />
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-nav" id="mobile-nav" hidden>
+    <div class="shell">
+      {
+        navigation.map((entry) =>
+          entry.items ? (
+            <div class="mobile-nav__disclosure">
+              <button
+                type="button"
+                class="mobile-nav__trigger"
+                data-mobile-trigger
+                aria-expanded="false"
+                aria-controls={`mobile-panel-${slug(entry.label)}`}
+              >
+                {entry.label}
+                <Icon name="chevron-down" size={18} />
+              </button>
+              <div
+                class="mobile-nav__panel"
+                id={`mobile-panel-${slug(entry.label)}`}
+                data-open="false"
+              >
+                {entry.items.map((item) => (
+                  <a class="mobile-nav__link" href={item.href}>
+                    {item.label}
+                  </a>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div class="mobile-nav__disclosure">
+              <a class="mobile-nav__trigger" href={entry.href}>
+                {entry.label}
+              </a>
+            </div>
+          )
+        )
+      }
+      <a class="btn btn--primary btn--block mobile-nav__cta" href="/app">Start free</a>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="shell nav-noscript">
+      <p class="micro">Navigation without JavaScript:</p>
+      <ul role="list" class="nav-noscript__list">
+        {
+          navigation.flatMap((entry) =>
+            entry.items
+              ? entry.items.map((item) => (
+                  <li>
+                    <a class="site-footer__link" href={item.href}>
+                      {item.label}
+                    </a>
+                  </li>
+                ))
+              : [
+                  <li>
+                    <a class="site-footer__link" href={entry.href}>
+                      {entry.label}
+                    </a>
+                  </li>,
+                ]
+          )
+        }
+      </ul>
+    </div>
+  </noscript>
+</header>

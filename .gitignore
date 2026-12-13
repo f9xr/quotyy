@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+
+# Astro
+.astro/
+dist/
+
+# Generated at build time by scripts/ (see package.json "prebuild")
+public/og/
+public/favicon.ico
+public/favicon.svg
+public/apple-touch-icon.png
+public/icon-192.png
+public/icon-512.png
+public/icon-maskable-512.png
+public/pdf.worker.min.mjs
+
+# Search index output
+dist/pagefind/
+
+# Local scratch
+tmp/
+*.local
+.env
+.env.*
+!.env.example
+
+# Editor and OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+
+# Local screenshots and scratch
+shots/
+tmp/

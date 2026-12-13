@@ -1,0 +1,129 @@
+---
+/**
+ * BaseLayout — the document shell for every page.
+ *
+ * Owns <head> basics, the pre-paint theme script (no flash of the wrong
+ * theme), ClientRouter (PRD 27), the persisted navbar (PRD 27.2.2), the
+ * footer-reveal frame (PRD 24.3) and the two global dialogs.
+ */
+import { ClientRouter } from 'astro:transitions';
+import Footer from '../components/Footer.astro';
+import Navbar from '../components/Navbar.astro';
+import SearchDialog from '../components/SearchDialog.astro';
+import Seo from '../components/Seo.astro';
+import ShortcutsDialog from '../components/ShortcutsDialog.astro';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import '../styles/components.css';
+import '../styles/chrome.css';
+import '../styles/ui.css';
+
+interface Props {
+  title?: string;
+  description: string;
+  path: string;
+  image?: string;
+  imageAlt?: string;
+  type?: 'website' | 'article' | 'profile';
+  noindex?: boolean;
+  breadcrumbs?: { label: string; href?: string }[];
+  jsonLd?: Record<string, unknown>[];
+  article?: { published: string; updated?: string; author?: string };
+  /** Extra body class, e.g. "page-app". */
+  bodyClass?: string;
+}
+
+const {
+  title,
+  description,
+  path,
+  image,
+  imageAlt,
+  type,
+  noindex,
+  breadcrumbs,
+  jsonLd,
+  article,
+  bodyClass,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en-IN" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--
+      CSP (PRD 36). GitHub Pages cannot set response headers, so this is a meta
+      policy. 'unsafe-inline' is required for the pre-paint theme script below
+      and for Astro's inlined critical CSS. Re-test sign-in on a staging build
+      before tightening.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline' https://js.puter.com https://*.puter.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://api.puter.com https://js.puter.com https://*.puter.com https://*.puter.site; frame-src 'self' https://*.puter.com https://*.puter.site; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+    />
+
+    <!-- Pre-paint theme: dark shell by default (DESIGN.md), light on request. -->
+    <script is:inline>
+      (function () {
+        try {
+          var stored = localStorage.getItem('quotyy:theme');
+          var theme =
+            stored === 'light' || stored === 'dark'
+              ? stored
+              : window.matchMedia('(prefers-color-scheme: light)').matches
+                ? 'light'
+                : 'dark';
+          document.documentElement.dataset.theme = theme;
+        } catch (error) {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      })();
+    </script>
+
+    <Seo
+      title={title}
+      description={description}
+      path={path}
+      image={image}
+      imageAlt={imageAlt}
+      type={type}
+      noindex={noindex}
+      breadcrumbs={breadcrumbs}
+      jsonLd={jsonLd}
+      article={article}
+    />
+
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <link rel="author" href="/humans.txt" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="generator" content={Astro.generator} />
+
+    <ClientRouter />
+  </head>
+
+  <body class={bodyClass}>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <div class="site-frame">
+      <Navbar />
+
+      <main class="site-main" id="main-content" tabindex="-1">
+        <slot />
+      </main>
+    </div>
+
+    <Footer />
+    <SearchDialog />
+    <ShortcutsDialog />
+
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>

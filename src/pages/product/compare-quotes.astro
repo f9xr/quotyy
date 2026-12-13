@@ -1,0 +1,255 @@
+---
+import DocLayout from '../../layouts/DocLayout.astro';
+import Icon from '../../components/Icon.astro';
+
+/** Illustrative comparison only — fictional vendors, clearly labelled below. */
+const vendors = [
+  {
+    name: 'Kaveri Print Works',
+    headline: 44500,
+    landed: 53610,
+    lead: 9,
+    terms: '50% advance, balance on delivery',
+    warranty: 'Reprint for print defects',
+    flags: [] as string[],
+    items: [41200, 1800, 900, 500],
+  },
+  {
+    name: 'Sundar Offset',
+    headline: 39800,
+    landed: 57660,
+    lead: 16,
+    terms: '100% advance',
+    warranty: 'Not stated',
+    flags: ['Misses delivery date', 'No warranty stated'],
+    items: [39800, 0, 4200, 8860],
+  },
+  {
+    name: 'Bluecrest Digital',
+    headline: 47200,
+    landed: 52100,
+    lead: 11,
+    terms: '30 days credit',
+    warranty: '12 months on print quality',
+    flags: [],
+    items: [44500, 1200, 600, null],
+  },
+];
+
+const rows = [
+  { key: 'items', label: 'Line items (excl. tax)' },
+  { key: 'lead', label: 'Lead time (days)' },
+  { key: 'terms', label: 'Payment terms' },
+  { key: 'warranty', label: 'Warranty' },
+  { key: 'landed', label: 'Landed total', strong: true },
+];
+
+const criteria = [
+  { name: 'Landed total cost', weight: 50 },
+  { name: 'Lead time vs. required-by date', weight: 20 },
+  { name: 'Payment terms', weight: 10 },
+  { name: 'Warranty and support', weight: 10 },
+  { name: 'Vendor history', weight: 10 },
+];
+
+const money = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  maximumFractionDigits: 0,
+});
+---
+
+<DocLayout
+  title="Compare quotes"
+  description="A side-by-side vendor quote comparison with landed total cost, lead times, payment terms, anomaly flags and a weighted ranking that explains itself."
+  path="/product/compare-quotes"
+  crumbs={[{ label: 'Product', href: '/features' }]}
+  crumbLabel="Compare quotes"
+  eyebrow="Product"
+  image="compare-quotes"
+  imageAlt="A side-by-side vendor quote comparison table"
+  related={[
+    {
+      label: 'Vendor replies',
+      href: '/product/vendor-replies',
+      description: 'How a quote gets into the request in the first place.',
+    },
+    {
+      label: 'Features',
+      href: '/features',
+      description: 'Extraction, normalisation and anomaly detection.',
+    },
+    {
+      label: 'How it works',
+      href: '/how-it-works',
+      description: 'The whole flow in three steps.',
+    },
+  ]}
+>
+  <section class="prose" aria-labelledby="what">
+    <h2 id="what">One row per thing you are buying, one column per vendor</h2>
+    <p>
+      The table is the product. Each requested item becomes a row, each vendor a column,
+      and underneath the items sit the things that decide the real price: tax, delivery,
+      installation, discounts and the landed total. Headers stay pinned while you scroll
+      so you never lose track of which column you are reading.
+    </p>
+  </section>
+
+  <section aria-labelledby="sample">
+    <div class="section-head">
+      <h2 id="sample">What it looks like</h2>
+      <p class="lede">
+        An illustrative comparison for one request: 500 A5 brochures, 4-colour, matt
+        lamination, delivered to Hyderabad by 28 December. Vendors and figures are
+        fictional.
+      </p>
+    </div>
+
+    <div class="table-wrap">
+      <table class="table">
+        <caption>
+          Illustrative comparison. Fictional vendors and prices, real structure.
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Criterion</th>
+            {vendors.map((vendor, index) => (
+              <th scope="col">
+                <span class="col-head">
+                  {vendor.name}
+                  {index === 2 && <span class="badge badge--winner">Best value</span>}
+                  {index === 1 && <span class="badge">Cheapest headline</span>}
+                </span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {
+            rows.map((row) => (
+              <tr>
+                <th scope="row">{row.label}</th>
+                {vendors.map((vendor) => (
+                  <td class:list={[row.strong ? 'num' : '', row.strong ? 'is-total' : '']}>
+                    {row.key === 'items' &&
+                      (vendor.items[0] === null ? '—' : money.format(vendor.items[0] as number))}
+                    {row.key === 'lead' && `${vendor.lead} days`}
+                    {row.key === 'terms' && vendor.terms}
+                    {row.key === 'warranty' && vendor.warranty}
+                    {row.key === 'landed' && money.format(vendor.landed)}
+                  </td>
+                ))}
+              </tr>
+            ))
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row">Flags</th>
+            {vendors.map((vendor) => (
+              <td>
+                {vendor.flags.length === 0 ? (
+                  <span class="flag flag--ok">
+                    <Icon name="check" size={14} />
+                    Nothing flagged
+                  </span>
+                ) : (
+                  <ul role="list" class="flag-list">
+                    {vendor.flags.map((flag) => (
+                      <li class="flag flag--warn">
+                        <Icon name="alert-triangle" size={14} />
+                        {flag}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </td>
+            ))}
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <p class="micro sample-note">
+      The headline price is the vendor's own subtotal. The landed total adds tax, delivery
+      and fees and subtracts discounts, then converts to your base currency.
+    </p>
+  </section>
+
+  <section aria-labelledby="weights">
+    <div class="section-head">
+      <h2 id="weights">Weights you control, arithmetic you cannot break</h2>
+      <p class="lede">
+        Each criterion is normalised to a 0-100 score across the vendors in this
+        comparison, then weighted. Change a weight and the ranking updates immediately.
+      </p>
+    </div>
+    <div class="grid grid--2">
+      <div class="card">
+        <h3 class="card__title card__title--sm">Default weights</h3>
+        <ul role="list" class="weight-list">
+          {
+            criteria.map((criterion) => (
+              <li class="weight">
+                <span class="weight__name">{criterion.name}</span>
+                <span class="weight__bar" aria-hidden="true">
+                  <span class="weight__fill" style={`width:${criterion.weight * 2}%`} />
+                </span>
+                <span class="weight__value">{criterion.weight}%</span>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="micro">
+          Switch to "lowest price only" when cost is the sole criterion. The cheapest and
+          best-value options are always reported separately.
+        </p>
+      </div>
+
+      <div class="card">
+        <span class="icon-stage icon-stage--sm">
+          <Icon name="sparkles" size={20} />
+        </span>
+        <h3 class="card__title card__title--sm">Why this recommendation?</h3>
+        <p class="card__body">
+          In this example, Bluecrest Digital wins on value while Sundar Offset has the
+          lowest headline price. The explanation is generated from the structured
+          comparison only, so it can name these figures and nothing else.
+        </p>
+        <ul role="list" class="check-list">
+          <li>
+            <Icon name="check" size={16} />
+            <span>Bluecrest's landed total is 9.6% below Sundar's.</span>
+          </li>
+          <li>
+            <Icon name="check" size={16} />
+            <span>Sundar's 16-day lead time misses the 28 December date.</span>
+          </li>
+          <li>
+            <Icon name="check" size={16} />
+            <span>Bluecrest offers 30-day credit; Kaveri asks for 50% up front.</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="prose" aria-labelledby="rules">
+    <h2 id="rules">Three rules that keep a comparison honest</h2>
+    <ul>
+      <li>
+        <strong>A quote missing a requested item is marked incomplete.</strong> It is shown
+        with an estimated gap, never silently ranked first.
+      </li>
+      <li>
+        <strong>Expired quotes leave the ranking by default.</strong> You can put one back,
+        but the expiry is visible when you do.
+      </li>
+      <li>
+        <strong>Vendor substitutions are shown separately.</strong> An alternate stock or
+        model is labelled, not blended into the like-for-like comparison.
+      </li>
+    </ul>
+  </section>
+</DocLayout>

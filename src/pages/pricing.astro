@@ -1,0 +1,145 @@
+---
+import DocLayout from '../layouts/DocLayout.astro';
+import Icon from '../components/Icon.astro';
+
+const plans = [
+  {
+    name: 'Free',
+    audience: 'Individuals checking a purchase',
+    price: '₹0',
+    note: 'Available now',
+    available: true,
+    features: [
+      '3 requests per month',
+      '10 quote extractions per month',
+      'Side-by-side comparison with landed cost',
+      'Weighted ranking and the recommendation summary',
+      'PDF and CSV export',
+    ],
+    cta: { label: 'Start free', href: '/app' },
+  },
+  {
+    name: 'Pro',
+    audience: 'Freelancers and small businesses buying every week',
+    price: 'In validation',
+    note: 'Planned for v1.0',
+    available: false,
+    features: [
+      'Unlimited requests and extractions',
+      'Send requests by email with vendor reply links',
+      'Automated reminders before the deadline',
+      'Reusable request templates',
+      'Vendor history across requests',
+    ],
+    cta: { label: 'Join the beta', href: '/company/contact' },
+  },
+  {
+    name: 'Team',
+    audience: 'Companies with an approval step',
+    price: 'In validation',
+    note: 'Planned for v1.0',
+    available: false,
+    features: [
+      'Shared workspaces and roles (owner, editor, viewer)',
+      'Comments and an approval flow',
+      'Shared vendor address book',
+      'Snapshot links for stakeholders',
+      'Priority support',
+    ],
+    cta: { label: 'Talk to F9XR Team', href: '/company/contact' },
+  },
+];
+
+const faqs = [
+  {
+    q: 'Why are Pro and Team not priced yet?',
+    a: 'Because we would be guessing. Pricing is being validated with early users before it is published, and the free plan stays free while that happens. Contact F9XR Team if you want to take part.',
+  },
+  {
+    q: 'Do I pay for the AI separately?',
+    a: 'F9XR\'s Quotyy runs on Puter, which works on a user-pays model: the cloud storage and AI calls are billed to your own Puter account, on Puter\'s terms, not to F9XR Team. In practice most single comparisons cost very little, and you always see how many files are about to be processed before they are.',
+  },
+  {
+    q: 'What happens when I run out of Puter credit?',
+    a: 'Extraction pauses with a plain message and a link to add credit. Everything already saved stays readable, and comparisons you have already built keep working.',
+  },
+];
+---
+
+<DocLayout
+  title="Pricing"
+  description="Start free with 3 requests and 10 quote extractions a month. Pro and Team plans are in validation with early users. AI and storage are billed to your own Puter account."
+  path="/pricing"
+  crumbs={[{ label: 'Product', href: '/features' }]}
+  eyebrow="Pricing"
+  image="pricing"
+  imageAlt="F9XR's Quotyy pricing plans"
+  related={[
+    { label: 'FAQ', href: '/faq', description: 'Cost, privacy and Puter questions.' },
+    {
+      label: 'Small business',
+      href: '/solutions/small-business',
+      description: 'Buying well without a procurement team.',
+    },
+    {
+      label: 'Contact F9XR Team',
+      href: '/company/contact',
+      description: 'Ask about the beta or a team rollout.',
+    },
+  ]}
+  jsonLd={[
+    {
+      '@type': 'FAQPage',
+      '@id': 'https://quotyy.f9xr.org/pricing#faq',
+      mainEntity: faqs.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: { '@type': 'Answer', text: item.a },
+      })),
+    },
+  ]}
+>
+  <section aria-labelledby="plans-title">
+    <h2 id="plans-title" class="visually-hidden">Plans</h2>
+    <div class="grid grid--3 plans">
+      {
+        plans.map((plan) => (
+          <article class:list={['card', 'plan', plan.available ? 'plan--live' : '']}>
+            <header class="plan__head">
+              <h3 class="card__title card__title--sm">{plan.name}</h3>
+              <p class="plan__price">{plan.price}</p>
+              <p class="micro">{plan.note}</p>
+            </header>
+            <p class="card__body">{plan.audience}</p>
+            <ul role="list" class="check-list">
+              {plan.features.map((feature) => (
+                <li>
+                  <Icon name="check" size={16} />
+                  <span>{feature}</span>
+                </li>
+              ))}
+            </ul>
+            <div class="card__foot">
+              <a
+                class:list={['btn', plan.available ? 'btn--primary' : 'btn--outline', 'btn--block']}
+                href={plan.cta.href}
+              >
+                {plan.cta.label}
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="prose" aria-labelledby="pricing-faq">
+    <h2 id="pricing-faq">Questions about cost</h2>
+    {faqs.map((item) => (
+      <div class="stack stack--tight">
+        <h3>{item.q}</h3>
+        <p>{item.a}</p>
+      </div>
+    ))}
+  </section>
+</DocLayout>

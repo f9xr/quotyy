@@ -1,0 +1,59 @@
+---
+import { getCollection, render } from 'astro:content';
+import DocLayout from '../../layouts/DocLayout.astro';
+import type { CollectionEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  const guides = (await getCollection('guides', ({ data }) => !data.draft)).sort(
+    (a, b) => a.data.order - b.data.order
+  );
+
+  return guides.map((guide, index) => ({
+    params: { slug: guide.id },
+    props: {
+      guide,
+      prev: guides[index - 1] ?? null,
+      next: guides[index + 1] ?? null,
+      others: guides.filter((item) => item.id !== guide.id).slice(0, 3),
+    },
+  }));
+}
+
+interface Props {
+  guide: CollectionEntry<'guides'>;
+  prev: CollectionEntry<'guides'> | null;
+  next: CollectionEntry<'guides'> | null;
+  others: CollectionEntry<'guides'>[];
+}
+
+const { guide, prev, next, others } = Astro.props;
+const { Content } = await render(guide);
+---
+
+<DocLayout
+  title={guide.data.title}
+  description={guide.data.description}
+  path={`/guides/${guide.id}`}
+  crumbs={[{ label: 'Guides', href: '/guides' }]}
+  crumbLabel={guide.data.title}
+  eyebrow="Guide"
+  image={guide.data.image}
+  imageAlt={guide.data.title}
+  type="article"
+  article={{
+    published: guide.data.published.toISOString(),
+    updated: guide.data.updated?.toISOString(),
+  }}
+  related={others.map((item) => ({
+    label: item.data.title,
+    href: `/guides/${item.id}`,
+    description: item.data.description,
+  }))}
+  relatedTitle="Other guides"
+  prev={prev ? { label: prev.data.title, href: `/guides/${prev.id}` } : undefined}
+  next={next ? { label: next.data.title, href: `/guides/${next.id}` } : undefined}
+>
+  <article class="prose">
+    <Content />
+  </article>
+</DocLayout>

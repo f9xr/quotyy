@@ -1,0 +1,168 @@
+---
+import DocLayout from '../../layouts/DocLayout.astro';
+import { site } from '../../data/site';
+
+const updated = '2026-12-13';
+---
+
+<DocLayout
+  title="Privacy"
+  description="How F9XR's Quotyy handles vendor quotes and personal data: quotes stay in your own Puter account, Puter is the processor, GPC is honoured, and you can delete everything."
+  path="/legal/privacy"
+  crumbs={[{ label: 'Company', href: '/company/about' }]}
+  crumbLabel="Privacy"
+  eyebrow="Legal"
+  image="privacy"
+  imageAlt="Privacy policy for F9XR's Quotyy"
+  related={[
+    { label: 'Terms', href: '/legal/terms', description: 'The agreement for using the product.' },
+    { label: 'FAQ', href: '/faq', description: 'Privacy questions in plain language.' },
+    { label: 'Contact', href: '/company/contact', description: 'Ask us about your data.' },
+  ]}
+>
+  <section class="prose" aria-labelledby="summary">
+    <p class="micro">Last updated: {updated}</p>
+    <h2 id="summary">The short version</h2>
+    <ul>
+      <li>
+        Your vendor quotes, extracted data and comparisons are stored in <strong>your own
+        Puter account</strong>, not on a server operated by {site.maker}.
+      </li>
+      <li>
+        We do not read, mine or sell your documents, and we do not use them to train models.
+      </li>
+      <li>
+        Puter processes your data on your instruction to provide sign-in, storage and AI
+        inference. Their terms apply to that processing, alongside this policy.
+      </li>
+      <li>You can export everything and delete everything, at any time.</li>
+    </ul>
+  </section>
+
+  <section class="prose" aria-labelledby="who">
+    <h2 id="who">Who is responsible</h2>
+    <p>
+      {site.name} is a product of {site.maker}, {site.home}. Privacy questions and requests go
+      to <a href={`mailto:${site.email}`}>{site.email}</a>.
+    </p>
+  </section>
+
+  <section class="prose" aria-labelledby="what">
+    <h2 id="what">What is processed</h2>
+    <h3>Data you provide</h3>
+    <ul>
+      <li>
+        The documents you upload: quotations, their attachments and any reference files.
+      </li>
+      <li>
+        The request details you type: descriptions, quantities, specifications, locations,
+        dates.
+      </li>
+      <li>
+        Vendor contact details you enter. Treat these as personal data: you are responsible
+        for having a lawful basis to contact those people about a quotation.
+      </li>
+      <li>Corrections you make to extracted fields.</li>
+    </ul>
+    <h3>Data your browser sends</h3>
+    <ul>
+      <li>Standard request information needed to serve a static site.</li>
+      <li>
+        Your theme preference, stored in your browser's local storage. It never leaves the
+        device.
+      </li>
+    </ul>
+    <h3>What we do not collect</h3>
+    <ul>
+      <li>No advertising identifiers, no cross-site tracking, no fingerprinting.</li>
+      <li>
+        No analytics at present. If analytics are added, they will be privacy-friendly,
+        disclosed here, and suppressed when Global Privacy Control is set.
+      </li>
+    </ul>
+  </section>
+
+  <section class="prose" aria-labelledby="processors">
+    <h2 id="processors">Processors and transfers</h2>
+    <p>
+      <strong>Puter</strong> provides authentication, file storage, key-value storage and AI
+      inference. When you extract a quote, the document text or page image is sent to the
+      model you have selected through Puter, under your Puter account, so the usage is billed
+      to you. Puter's own terms and privacy policy govern that processing; see
+      <a href="https://docs.puter.com/" rel="noopener noreferrer" target="_blank"
+        >docs.puter.com<span class="visually-hidden"> (opens in a new tab)</span></a
+      >.
+    </p>
+    <p>
+      <strong>GitHub Pages</strong> serves the static files of this site. It does not receive
+      your quotes, because quotes are never sent to the host.
+    </p>
+    <p>
+      Model providers reachable through Puter may process data outside your country. Which
+      provider handles a given extraction depends on the model you choose; the model id is
+      visible in the app.
+    </p>
+  </section>
+
+  <section class="prose" aria-labelledby="retention">
+    <h2 id="retention">Retention</h2>
+    <p>
+      Documents and records stay in your account until you delete them. Deleting a request
+      removes its uploaded files and its extracted records. There is no copy on our side,
+      because there is no copy on our side to begin with. If you want a record kept after a
+      purchase closes, export it as PDF or CSV first.
+    </p>
+  </section>
+
+  <section class="prose" aria-labelledby="rights">
+    <h2 id="rights">Your rights</h2>
+    <p>
+      Depending on where you live, you may have the right to access, correct, export, restrict
+      or delete personal data, and to object to processing. In practice most of this is a
+      button in the product: export JSON, CSV or PDF, or delete the request. For anything
+      else, write to <a href={`mailto:${site.email}`}>{site.email}</a>.
+    </p>
+    <p>
+      India's Digital Personal Data Protection Act, 2023 and the EU GDPR are the frameworks we
+      design for. If you are in the EU and believe a transfer lacks a legal basis, tell us and
+      we will address it.
+    </p>
+  </section>
+
+  <section class="prose" aria-labelledby="gpc">
+    <h2 id="gpc">Global Privacy Control and consent</h2>
+    <p>
+      This site honours Global Privacy Control. When your browser sends the{' '}
+      <code>Sec-GPC: 1</code> header or sets <code>navigator.globalPrivacyControl</code>, no
+      analytics are loaded and no personal data is shared with third parties. The machine
+      readable statement is published at <code>/.well-known/gpc.json</code>.
+    </p>
+    <p>
+      No cookie banner is shown because no non-essential cookies are used. That would change
+      only if analytics were added, and the banner would come with them.
+    </p>
+  </section>
+
+  <section class="prose" aria-labelledby="security">
+    <h2 id="security">Security</h2>
+    <p>
+      Access to your records is controlled by your Puter sign-in. There are no shared secrets
+      in this website's code, no API keys in the browser bundle, and no server of ours that
+      could be breached to reach your quotes. Keep your Puter account secure: that account is
+      the boundary.
+    </p>
+    <p>
+      Uploaded documents are treated as untrusted input. Instructions embedded inside a vendor
+      document are ignored, output is validated against a schema, and the model has no ability
+      to send or delete anything.
+    </p>
+  </section>
+
+  <section class="prose" aria-labelledby="changes">
+    <h2 id="changes">Changes to this policy</h2>
+    <p>
+      When this policy changes, the date at the top changes with it and material changes are
+      listed in the <a href="/changelog">changelog</a>.
+    </p>
+  </section>
+</DocLayout>

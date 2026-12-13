@@ -1,0 +1,61 @@
+name: Audits
+
+on:
+  pull_request:
+  schedule:
+    # Weekly external-link check (PRD 28.6): failures open an issue, never block.
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+
+      - name: Mojibake audit
+        run: npm run audit:mojibake
+
+      - name: Consistency audit
+        run: npm run audit:consistency
+
+      - name: Internal links (blocking)
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --no-progress
+            --base https://quotyy.f9xr.org
+            --offline
+            --include-fragments
+            'dist/**/*.html'
+          fail: true
+
+      - name: External links (report only)
+        if: github.event_name == 'schedule'
+        uses: lycheeverse/lychee-action@v2
+        continue-on-error: true
+        with:
+          args: >-
+            --no-progress
+            --exclude-loopback
+            'dist/**/*.html'
+
+      - name: Lighthouse CI
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        run: |
+          npm i -g @lhci/cli@0.14.x
+          lhci autorun --collect.staticDistDir=dist --collect.url=https://quotyy.f9xr.org/ || true

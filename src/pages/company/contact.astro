@@ -1,0 +1,73 @@
+---
+import DocLayout from '../../layouts/DocLayout.astro';
+import SocialLinks from '../../components/SocialLinks.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../data/site';
+---
+
+<DocLayout
+  title="Contact"
+  description={`Contact F9XR Team about F9XR's Quotyy: ${site.email}, ${site.phone}. Social profiles and the parent site f9xr.org.`}
+  path="/company/contact"
+  crumbs={[{ label: 'Company', href: '/company/about' }]}
+  crumbLabel="Contact"
+  eyebrow="Company"
+  image="contact"
+  imageAlt="Contact F9XR Team"
+  related={[
+    { label: 'About F9XR Team', href: '/company/about', description: 'Who builds the product.' },
+    { label: 'FAQ', href: '/faq', description: 'Answers before you write to us.' },
+    { label: 'Privacy', href: '/legal/privacy', description: 'How your documents are handled.' },
+  ]}
+>
+  <section aria-labelledby="details">
+    <h2 id="details" class="visually-hidden">Contact details</h2>
+    <div class="grid grid--2">
+      <div class="card">
+        <span class="icon-stage icon-stage--sm">
+          <Icon name="mail" size={20} />
+        </span>
+        <h3 class="card__title card__title--sm">Email</h3>
+        <p class="card__body">The fastest route for anything, including beta requests.</p>
+        <p>
+          <a class="btn btn--outline btn--sm" href={`mailto:${site.email}`}>{site.email}</a>
+        </p>
+      </div>
+
+      <div class="card">
+        <span class="icon-stage icon-stage--sm">
+          <Icon name="users" size={20} />
+        </span>
+        <h3 class="card__title card__title--sm">Phone</h3>
+        <p class="card__body">Weekdays, India business hours.</p>
+        <p>
+          <a class="btn btn--outline btn--sm" href={`tel:${site.phoneHref}`}>{site.phone}</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="elsewhere">
+    <div class="section-head">
+      <h2 id="elsewhere">Elsewhere</h2>
+      <p class="lede">F9XR Team publishes across six platforms and the parent site.</p>
+    </div>
+    <SocialLinks variant="inline" />
+    <p>
+      <a class="btn btn--outline btn--sm" href={site.home} rel="noopener noreferrer" target="_blank">
+        f9xr.org
+        <Icon name="external-link" size={16} />
+      </a>
+    </p>
+  </section>
+
+  <section class="prose" aria-labelledby="what-to-include">
+    <h2 id="what-to-include">If you are reporting a bug</h2>
+    <p>
+      Include the file type you were extracting, the browser you used, and what the
+      extraction got wrong compared with the document. Please do not email us the vendor
+      quote itself: your documents live in your own account and we would rather not receive a
+      copy.
+    </p>
+  </section>
+</DocLayout>

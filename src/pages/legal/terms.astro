@@ -1,0 +1,131 @@
+---
+import DocLayout from '../../layouts/DocLayout.astro';
+import { site } from '../../data/site';
+
+const updated = '2026-12-13';
+---
+
+<DocLayout
+  title="Terms"
+  description="Terms of use for F9XR's Quotyy: accounts through Puter, acceptable use, no guarantee of vendor pricing, limitation of liability and governing law."
+  path="/legal/terms"
+  crumbs={[{ label: 'Company', href: '/company/about' }]}
+  crumbLabel="Terms"
+  eyebrow="Legal"
+  image="terms"
+  imageAlt="Terms of use for F9XR's Quotyy"
+  related={[
+    { label: 'Privacy', href: '/legal/privacy', description: 'How your documents are handled.' },
+    { label: 'FAQ', href: '/faq', description: 'Common questions, answered plainly.' },
+    { label: 'Contact', href: '/company/contact', description: 'Ask before you rely on something.' },
+  ]}
+>
+  <section class="prose" aria-labelledby="agreement">
+    <p class="micro">Last updated: {updated}</p>
+    <h2 id="agreement">1. Agreement</h2>
+    <p>
+      {site.name} is provided by {site.maker}. By using it you agree to these terms. If you do
+      not agree, do not use the product.
+    </p>
+  </section>
+
+  <section class="prose" aria-labelledby="service">
+    <h2 id="service">2. What the service is</h2>
+    <p>
+      {site.name} reads vendor quotations you provide, converts them into structured data,
+      computes landed cost and ranks the results. It is a tool for organising information. It
+      is not a broker, marketplace, purchasing agent or financial adviser, and it is not a
+      party to any agreement between you and a vendor.
+    </p>
+  </section>
+
+  <section class="prose" aria-labelledby="accounts">
+    <h2 id="accounts">3. Accounts and third-party processing</h2>
+    <p>
+      Sign-in, storage and AI inference are provided through Puter. Your use of those
+      components is also subject to Puter's terms, and usage costs are billed to your own
+      Puter account. Keep your account credentials secure; activity under your account is
+      treated as yours.
+    </p>
+  </section>
+
+  <section class="prose" aria-labelledby="accuracy">
+    <h2 id="accuracy">4. Accuracy and no warranty of prices</h2>
+    <p>
+      Extraction can be wrong. The product mitigates this with field-level confidence, source
+      links, schema validation and code-computed arithmetic, and it flags anomalies — but you
+      remain responsible for checking numbers before you rely on them or commit to a purchase.
+    </p>
+    <p>
+      Vendor prices, availability and terms are the vendor's. {site.maker} does not verify them
+      and makes no representation that any quoted price is correct, current or achievable.
+    </p>
+  </section>
+
+  <section class="prose" aria-labelledby="use">
+    <h2 id="use">5. Acceptable use</h2>
+    <ul>
+      <li>Do not upload documents you have no right to process.</li>
+      <li>
+        Do not use the product to send unlawful, deceptive or unsolicited bulk messages to
+        vendors.
+      </li>
+      <li>Do not attempt to break, overload or reverse-engineer the service.</li>
+      <li>Do not use it to build a competing dataset from other people's documents.</li>
+    </ul>
+  </section>
+
+  <section class="prose" aria-labelledby="content">
+    <h2 id="content">6. Your content</h2>
+    <p>
+      You keep ownership of the documents you upload and the data you enter. You grant only the
+      processing needed to provide the service — that is, sending document content to the model
+      you selected so it can be extracted. {site.maker} does not acquire a licence to use your
+      documents for any other purpose, and does not use them to train models.
+    </p>
+  </section>
+
+  <section class="prose" aria-labelledby="availability">
+    <h2 id="availability">7. Availability and changes</h2>
+    <p>
+      The product is pre-release and provided as is. Features may change, break or be removed.
+      There is no service-level agreement and no uptime guarantee. Some functionality depends
+      on Puter and on model providers outside our control.
+    </p>
+  </section>
+
+  <section class="prose" aria-labelledby="liability">
+    <h2 id="liability">8. Limitation of liability</h2>
+    <p>
+      To the extent permitted by law, {site.maker} is not liable for indirect or consequential
+      loss, lost profit, lost savings or procurement decisions made using the product. Where
+      liability cannot be excluded, it is limited to the amount you paid {site.maker} for the
+      product in the twelve months before the claim.
+    </p>
+  </section>
+
+  <section class="prose" aria-labelledby="termination">
+    <h2 id="termination">9. Termination</h2>
+    <p>
+      You may stop using the product at any time and delete your records from within it. We may
+      suspend access for breach of these terms or of Puter's terms.
+    </p>
+  </section>
+
+  <section class="prose" aria-labelledby="law">
+    <h2 id="law">10. Governing law</h2>
+    <p>
+      These terms are governed by the laws of India, with the courts of Hyderabad, Telangana
+      having exclusive jurisdiction. Nothing here removes a consumer right you have under
+      mandatory local law.
+    </p>
+  </section>
+
+  <section class="prose" aria-labelledby="contact">
+    <h2 id="contact">11. Contact</h2>
+    <p>
+      {site.maker} — <a href={`mailto:${site.email}`}>{site.email}</a>,{' '}
+      <a href={`tel:${site.phoneHref}`}>{site.phone}</a>.
+    </p>
+  </section>
+</DocLayout>

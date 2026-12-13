@@ -1,0 +1,104 @@
+---
+/**
+ * Solution pages, generated from src/data/solutions.ts.
+ */
+import DocLayout from '../../layouts/DocLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { solutions, type Solution } from '../../data/solutions';
+
+export function getStaticPaths() {
+  return solutions.map((solution) => ({
+    params: { slug: solution.slug },
+    props: { solution },
+  }));
+}
+
+interface Props {
+  solution: Solution;
+}
+
+const { solution } = Astro.props;
+const others = solutions.filter((item) => item.slug !== solution.slug).slice(0, 3);
+
+---
+
+<DocLayout
+  title={solution.title}
+  description={solution.description}
+  path={`/solutions/${solution.slug}`}
+  crumbs={[{ label: 'Solutions', href: '/solutions' }]}
+  eyebrow="Solutions"
+  lede={solution.lede}
+  image="solutions"
+  imageAlt={`${solution.navLabel}: quote comparison with F9XR's Quotyy`}
+  crumbLabel={solution.navLabel}
+  related={[
+    ...others.map((item) => ({
+      label: item.navLabel,
+      href: `/solutions/${item.slug}`,
+      description: item.description,
+    })),
+    { label: 'How it works', href: '/how-it-works', description: 'The three-step flow.' },
+  ]}
+>
+  <section aria-labelledby="pains">
+    <div class="section-head">
+      <h2 id="pains">The mess this removes</h2>
+    </div>
+    <div class="grid grid--3 pain-grid">
+      {
+        solution.pains.map((pain) => (
+          <article class="card">
+            <h3 class="card__title card__title--sm">{pain.title}</h3>
+            <p class="card__body">{pain.body}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="prose" aria-labelledby="outcomes">
+    <h2 id="outcomes">What you get instead</h2>
+    <ul class="check-list">
+      {
+        solution.outcomes.map((outcome) => (
+          <li>
+            <Icon name="check" size={16} />
+            <span>{outcome}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="angle">
+    <div class="section-head">
+      <h2 id="angle">Why it fits this buyer</h2>
+    </div>
+    <div class="grid grid--2">
+      {
+        solution.angle.map((item) => (
+          <article class="card">
+            <h3 class="card__title card__title--sm">{item.title}</h3>
+            <p class="card__body">{item.body}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="prose" aria-labelledby="next-step">
+    <h2 id="next-step">Start with the quotes you already have</h2>
+    <p>
+      You do not need to send anything to a vendor to get value from this. Upload the
+      three quotes sitting in your inbox and the comparison exists in a few minutes.
+      Sending requests from inside the product comes later.
+    </p>
+    <p>
+      <a class="btn btn--primary" href="/app">
+        Open the app
+        <Icon name="arrow-right" size={18} />
+      </a>
+    </p>
+  </section>
+</DocLayout>

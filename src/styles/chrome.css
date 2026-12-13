@@ -1,0 +1,516 @@
+/* ==========================================================================
+   F9XR's Quotyy — components part 2: site chrome
+   Navbar + dropdowns (PRD 24.1), footer reveal (PRD 24.3), breadcrumbs (24.2).
+   Navbar sits directly on the dark shell — no raised strip (DESIGN.md Top bar).
+   ========================================================================== */
+
+/* ---- Navbar ------------------------------------------------------------ */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background-color: color-mix(in srgb, var(--canvas) 88%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: var(--border-hairline) solid var(--border-subtle);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .site-header {
+    background-color: var(--canvas);
+  }
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--navbar-h);
+  padding-block: var(--space-1);
+}
+
+.site-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text);
+  text-decoration: none;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  flex: none;
+}
+
+.site-logo:hover {
+  color: var(--text);
+}
+
+.site-logo__mark {
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: none;
+}
+
+.site-logo__name {
+  letter-spacing: -0.01em;
+}
+
+.site-logo__name em {
+  font-style: normal;
+  color: var(--action-soft);
+}
+
+/* Desktop nav */
+.nav {
+  display: none;
+  align-items: center;
+  margin-inline: auto;
+}
+
+.nav__list {
+  display: flex;
+  align-items: center;
+  gap: var(--space-0-5);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+@media (min-width: 64rem) {
+  .nav {
+    display: flex;
+  }
+}
+
+.nav__item {
+  position: relative;
+}
+
+.nav__trigger,
+.nav__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-0-5);
+  padding: var(--space-1) var(--space-1-5);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-nav);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-nav);
+  color: var(--soft-text);
+  text-decoration: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.nav__trigger:hover,
+.nav__link:hover,
+.nav__trigger[aria-expanded='true'] {
+  background-color: var(--surface-tint);
+  color: var(--text);
+}
+
+.nav__trigger svg {
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.nav__trigger[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+/* Dropdown: disclosure pattern, opened on hover and focus (PRD 24.1).
+   CSS-first so it still works without JavaScript; JS adds [data-open]. */
+.nav__panel {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 50%;
+  translate: -50% 0;
+  width: min(34rem, calc(100vw - var(--space-4)));
+  padding: var(--space-2);
+  border-radius: var(--radius-panel);
+  background-color: var(--surface-raised);
+  border: var(--border-hairline) solid var(--border-strong);
+  display: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-0-5);
+  z-index: 60;
+}
+
+/* Hover bridge so the pointer can travel from trigger to panel. */
+.nav__panel::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--space-1) - 2px) 0 auto 0;
+  height: calc(var(--space-1) + 2px);
+}
+
+@media (hover: hover) {
+  .nav__item:hover > .nav__panel,
+  .nav__item:focus-within > .nav__panel {
+    display: grid;
+  }
+}
+
+.nav__panel[data-open='true'] {
+  display: grid;
+}
+
+.nav__panel-item {
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  color: inherit;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.nav__panel-item:hover,
+.nav__panel-item:focus-visible {
+  background-color: var(--surface-tint);
+  color: inherit;
+}
+
+.nav__panel-icon {
+  flex: none;
+  color: var(--action-soft);
+  margin-top: 0.15em;
+}
+
+.nav__panel-title {
+  display: block;
+  font-size: var(--font-size-nav);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-nav);
+  color: var(--text);
+}
+
+.nav__panel-desc {
+  display: block;
+  font-size: var(--font-size-micro);
+  line-height: var(--line-height-micro);
+  color: var(--muted-text);
+}
+
+/* Right cluster */
+.site-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-0-5);
+  margin-left: auto;
+}
+
+@media (min-width: 64rem) {
+  .site-header__actions {
+    margin-left: 0;
+  }
+}
+
+.site-header__cta {
+  display: none;
+}
+
+@media (min-width: 40rem) {
+  .site-header__cta {
+    display: inline-flex;
+  }
+}
+
+.nav-toggle {
+  display: inline-flex;
+}
+
+@media (min-width: 64rem) {
+  .nav-toggle {
+    display: none;
+  }
+}
+
+/* Mobile drawer */
+.mobile-nav {
+  border-top: var(--border-hairline) solid var(--border-subtle);
+  background-color: var(--canvas);
+  max-height: calc(100dvh - var(--navbar-h));
+  overflow-y: auto;
+  padding-block: var(--space-2) var(--space-4);
+}
+
+.mobile-nav[hidden] {
+  display: none;
+}
+
+.mobile-nav__disclosure {
+  border-bottom: var(--border-hairline) solid var(--border-subtle);
+}
+
+.mobile-nav__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: var(--space-2) 0;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  color: var(--text);
+  text-align: left;
+}
+
+.mobile-nav__trigger svg {
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.mobile-nav__trigger[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.mobile-nav__panel {
+  padding-bottom: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}
+
+.mobile-nav__panel[data-open='false'],
+.mobile-nav__panel:not([data-open]) {
+  display: none;
+}
+
+.mobile-nav__link {
+  padding: var(--space-1) 0;
+  font-size: var(--font-size-nav);
+  color: var(--soft-text);
+  text-decoration: none;
+}
+
+.mobile-nav__link:hover {
+  color: var(--action-soft);
+}
+
+.mobile-nav__cta {
+  margin-top: var(--space-3);
+}
+
+/* Theme toggle: sun in dark mode, moon in light mode */
+.theme-icon {
+  display: inline-flex;
+}
+
+:root:not([data-theme='light']) .theme-icon--light,
+[data-theme='dark'] .theme-icon--light {
+  display: none;
+}
+
+[data-theme='light'] .theme-icon--dark {
+  display: none;
+}
+
+/* No-JS navigation fallback */
+.nav-noscript {
+  padding-block: var(--space-2);
+  border-top: var(--border-hairline) solid var(--border-subtle);
+}
+
+.nav-noscript__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  list-style: none;
+  padding: var(--space-1) 0 0;
+  margin: 0;
+}
+
+@media (min-width: 64rem) {
+  .nav-noscript {
+    display: none;
+  }
+}
+
+/* ---- Footer reveal (PRD 24.3) ----------------------------------------- */
+.site-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.site-main {
+  position: relative;
+  z-index: 1;
+  background-color: var(--canvas);
+  flex: 1 0 auto;
+}
+
+/* JS-enabled reveal only; without JS or when too tall, static footer. */
+.js-reveal .site-main {
+  margin-bottom: var(--footer-h);
+}
+
+.js-reveal .site-footer {
+  position: fixed;
+  inset: auto 0 0 0;
+  height: var(--footer-h);
+  z-index: 0;
+  overflow: hidden;
+}
+
+.site-footer {
+  position: relative;
+  background-color: var(--canvas-sunken);
+  border-top: var(--border-hairline) solid var(--border-subtle);
+  color: var(--muted-text);
+  font-size: var(--font-size-nav);
+  padding-block: var(--space-4);
+}
+
+.site-footer__grid {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 40rem) {
+  .site-footer__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .site-footer__grid {
+    grid-template-columns: 1.4fr repeat(4, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+}
+
+.site-footer__brand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+  max-width: 22rem;
+}
+
+.site-footer__tagline {
+  font-size: var(--font-size-dense-label);
+  line-height: var(--line-height-dense-label);
+  color: var(--muted-text);
+}
+
+.site-footer__col-title {
+  font-size: var(--font-size-micro);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text);
+  margin-bottom: var(--space-1);
+}
+
+.site-footer__list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}
+
+.site-footer__link {
+  color: var(--muted-text);
+  text-decoration: none;
+  font-size: var(--font-size-dense-label);
+  line-height: var(--line-height-dense-label);
+}
+
+.site-footer__link:hover {
+  color: var(--action-soft);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.site-footer__bottom {
+  margin-top: var(--space-4);
+  padding-top: var(--space-2);
+  border-top: var(--border-hairline) solid var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--font-size-micro);
+}
+
+.site-footer__social {
+  display: flex;
+  gap: var(--space-0-5);
+  list-style: none;
+  padding: 0;
+}
+
+.site-footer__social a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-pill);
+  color: var(--muted-text);
+  border: var(--border-hairline) solid var(--border-subtle);
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+.site-footer__social a:hover {
+  color: var(--action-soft);
+  border-color: var(--action);
+}
+
+/* The colour rule at the foot of the footer (DESIGN.md finishing cue) */
+.site-footer__rule {
+  height: 3px;
+  margin-top: var(--space-3);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    90deg,
+    var(--action) 0%,
+    var(--action-soft) 33%,
+    var(--accent-deep) 66%,
+    var(--action) 100%
+  );
+}
+
+/* ---- Breadcrumbs (PRD 24.2) ------------------------------------------- */
+.breadcrumbs {
+  padding-block: var(--space-2) 0;
+}
+
+.breadcrumbs__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  list-style: none;
+  padding: 0;
+  font-size: var(--font-size-micro);
+  color: var(--muted-text);
+}
+
+.breadcrumbs__list li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.breadcrumbs__link {
+  color: var(--muted-text);
+  text-decoration: none;
+}
+
+.breadcrumbs__link:hover {
+  color: var(--action-soft);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.breadcrumbs__sep {
+  color: var(--border-strong);
+}
+
+.breadcrumbs__current {
+  color: var(--soft-text);
+}

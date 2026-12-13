@@ -1,0 +1,139 @@
+---
+import DocLayout from '../layouts/DocLayout.astro';
+
+/** FAQ (PRD 28.4: FAQPage JSON-LD on the FAQ). Answers mirror the PRD. */
+const groups = [
+  {
+    title: 'Getting started',
+    items: [
+      {
+        q: "What exactly is F9XR's Quotyy?",
+        a: "A comparison tool for vendor quotations. You describe what you need or upload quotes you already have, and it turns every quote into one structure, works out the true landed cost, ranks the options and explains the ranking.",
+      },
+      {
+        q: 'Do I have to send requests through the product?',
+        a: 'No. The fastest way to start is to upload the PDFs already sitting in your inbox. Sending requests and collecting replies is an additional path, planned for the next release.',
+      },
+      {
+        q: 'Which file types can I upload?',
+        a: 'PDF, scanned PNG or JPG images, XLSX, CSV, DOCX and pasted text. Scanned and handwritten quotes are handled through OCR and marked with lower confidence so you can check them.',
+      },
+      {
+        q: 'Which currencies are supported?',
+        a: 'A quote in any currency can be compared against your base currency. INR is the default base currency, and conversion uses the rate on the quote date.',
+      },
+    ],
+  },
+  {
+    title: 'Accuracy and trust',
+    items: [
+      {
+        q: 'Can the AI get a number wrong?',
+        a: 'It can read a figure incorrectly, which is why no value enters a ranking unreviewed. Every field carries a confidence score, low-confidence values are highlighted, and all arithmetic — quantities times unit price, tax, shipping, totals — is recomputed by code rather than by the model.',
+      },
+      {
+        q: 'What happens if a vendor total does not add up?',
+        a: 'The mismatch is flagged as an anomaly and kept out of the default ranking until you look at it. Expired quotes, missing tax or shipping, and prices far outside the others in the same comparison are flagged the same way.',
+      },
+      {
+        q: 'How can I check where a number came from?',
+        a: 'Every extracted value links back to the page and region of the original document, so you can compare the extracted field against the source side by side.',
+      },
+      {
+        q: 'How are the criteria weights decided?',
+        a: 'By default landed cost carries 50%, delivery against your required-by date 20%, payment terms 10%, warranty 10% and vendor history 10%. You can change any weight, or switch to lowest price only. The cheapest quote and the best-value quote are always shown separately so the trade-off stays visible.',
+      },
+    ],
+  },
+  {
+    title: 'Privacy, data and cost',
+    items: [
+      {
+        q: 'Where are my quotes stored?',
+        a: "In your own Puter account. F9XR's Quotyy runs in your browser on Static hosting, and the files, extracted data and comparisons live in your Puter storage. F9XR Team does not store or read customer quotes.",
+      },
+      {
+        q: 'Do you train models on my documents?',
+        a: 'No. Your documents are not used for training. Corrections you make are kept to improve your own extraction quality; using them for evaluation is opt-in only.',
+      },
+      {
+        q: 'Who pays for the AI?',
+        a: 'You do, directly, through Puter\'s user-pays model: AI and storage usage is billed to your own Puter account. Before a batch of uploads the app tells you how many files will be processed.',
+      },
+      {
+        q: 'Can I delete my data?',
+        a: 'Yes. You can delete requests and their files, and clear everything F9XR\'s Quotyy has written to your account. You can also export every record as JSON, CSV or PDF at any time.',
+      },
+      {
+        q: 'Do you honour Global Privacy Control?',
+        a: 'Yes. If your browser sends the GPC signal, analytics are not loaded and no personal data is shared with third parties. The site publishes a /.well-known/gpc.json file and a plain-language statement.',
+      },
+    ],
+  },
+  {
+    title: 'Vendors and teams',
+    items: [
+      {
+        q: 'Do vendors need an account to reply?',
+        a: 'No. A vendor replies to the email with their quote attached, and the file is extracted into your request. That path exists precisely because vendors ignore friction.',
+      },
+      {
+        q: 'Can several people work on one comparison?',
+        a: 'Shared workspaces with roles and approvals are planned. Today you can export a PDF or a snapshot of the comparison and share that with whoever needs to approve it.',
+      },
+      {
+        q: 'Does it work on a phone?',
+        a: 'Yes. The site is responsive from 360px and the comparison table scrolls horizontally on small screens. There is no native app; everything runs in the browser.',
+      },
+    ],
+  },
+];
+---
+
+<DocLayout
+  title="FAQ"
+  description="Straight answers about how F9XR's Quotyy extracts quotes, how totals are computed, where your data is stored, who pays for the AI, and whether vendors need an account."
+  path="/faq"
+  crumbs={[{ label: 'Resources', href: '/blog' }]}
+  eyebrow="Resources"
+  image="faq"
+  imageAlt="Frequently asked questions about F9XR's Quotyy"
+  related={[
+    { label: 'How it works', href: '/how-it-works', description: 'The three steps in detail.' },
+    { label: 'Pricing', href: '/pricing', description: 'What is free and what is planned.' },
+    {
+      label: 'Privacy',
+      href: '/legal/privacy',
+      description: 'What is stored, where, and for how long.',
+    },
+  ]}
+  jsonLd={[
+    {
+      '@type': 'FAQPage',
+      '@id': 'https://quotyy.f9xr.org/faq#faq',
+      mainEntity: groups.flatMap((group) =>
+        group.items.map((item) => ({
+          '@type': 'Question',
+          name: item.q,
+          acceptedAnswer: { '@type': 'Answer', text: item.a },
+        }))
+      ),
+    },
+  ]}
+>
+  {
+    groups.map((group) => (
+      <section aria-labelledby={group.title.replace(/\s+/g, '-').toLowerCase()} class="faq-group">
+        <h2 id={group.title.replace(/\s+/g, '-').toLowerCase()}>{group.title}</h2>
+        <div class="faq-list">
+          {group.items.map((item) => (
+            <details class="faq-item">
+              <summary class="faq-item__q">{item.q}</summary>
+              <p class="faq-item__a">{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    ))
+  }
+</DocLayout>

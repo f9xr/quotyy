@@ -1,0 +1,148 @@
+---
+import DocLayout from '../layouts/DocLayout.astro';
+import Icon from '../components/Icon.astro';
+
+const steps = [
+  {
+    title: 'Describe the need once',
+    body: 'Start with a sentence: "500 A5 brochures, 4-colour, matte, delivered to Hyderabad by 28 December". F9XR\'s Quotyy turns that into editable line items — quantity, unit, specification, delivery location, required-by date and quote deadline. Anything the sentence did not state is listed as a question rather than guessed.',
+    detail: [
+      'Free text or a structured form, your choice',
+      'AI proposes the structure; you confirm it',
+      'Reusable templates for anything you buy repeatedly',
+    ],
+  },
+  {
+    title: 'Collect the quotes',
+    body: 'Two paths, and most people use both. Drag in the PDFs you already have in your inbox, or send the request out and let quotes arrive by email. Either way the vendor needs no account: they reply with their quote attached and it is extracted into the request.',
+    detail: [
+      'Upload PDF, image, spreadsheet, document or pasted text',
+      'Every extraction is reviewed before it enters the ranking',
+      'Low-confidence fields are highlighted, never silently accepted',
+    ],
+  },
+  {
+    title: 'Read one table, then decide',
+    body: 'The comparison shows the request items as rows and the vendors as columns, with landed totals underneath, risks flagged and a ranked recommendation that names the numbers it used. Adjust the weights if your priority is not price, then export the PDF for approval or record the decision.',
+    detail: [
+      'Landed total cost, not the headline price',
+      'Cheapest and best-value shown separately',
+      'PDF and CSV export, or record the decision in place',
+    ],
+  },
+];
+
+const faq = [
+  {
+    q: 'Do I need to send anything to vendors to get value?',
+    a: 'No. Upload the quotes you already have and you get the comparison and the recommendation. Sending requests from inside the product is the next step, not a requirement.',
+  },
+  {
+    q: 'Who sees my vendor pricing?',
+    a: 'You. Quotes and comparisons are stored in your own Puter account, not on a server operated by F9XR Team. The product reads the documents you give it and does the arithmetic in your browser.',
+  },
+  {
+    q: 'What if the AI reads a number wrong?',
+    a: 'Every field carries a confidence score, and anything low is highlighted for review before it can affect the ranking. Every total is recomputed by code from the line items, so a mismatch with the vendor\'s printed total appears as a flag rather than as a wrong price.',
+  },
+];
+---
+
+<DocLayout
+  title="How it works"
+  description="Describe your need once, upload or collect the vendor quotes, then read a ranked comparison with landed total cost and an explained recommendation."
+  path="/how-it-works"
+  crumbs={[{ label: 'Product', href: '/features' }]}
+  eyebrow="Product"
+  image="how-it-works"
+  imageAlt="The three steps of F9XR's Quotyy: describe, collect, compare"
+  related={[
+    {
+      label: 'Features',
+      href: '/features',
+      description: 'Extraction, normalisation, scoring and export in detail.',
+    },
+    {
+      label: 'Screenshots',
+      href: '/product/screenshots',
+      description: 'Each screen of the app, in light and dark.',
+    },
+    {
+      label: 'FAQ',
+      href: '/faq',
+      description: 'Cost, privacy and what happens to your documents.',
+    },
+  ]}
+  jsonLd={[
+    {
+      '@type': 'HowTo',
+      name: "How to compare vendor quotes with F9XR's Quotyy",
+      description:
+        'Turn a plain-language buying need into a ranked, costed comparison of vendor quotations.',
+      step: steps.map((step, index) => ({
+        '@type': 'HowToStep',
+        position: index + 1,
+        name: step.title,
+        text: step.body,
+      })),
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': 'https://quotyy.f9xr.org/how-it-works#faq',
+      mainEntity: faq.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: { '@type': 'Answer', text: item.a },
+      })),
+    },
+  ]}
+>
+  <section class="steps steps--stacked" aria-label="The three steps">
+    {
+      steps.map((step, index) => (
+        <article class="step">
+          <span class="step__num" aria-hidden="true">
+            {index + 1}
+          </span>
+          <div class="stack stack--tight">
+            <h2 class="card__title">{step.title}</h2>
+            <p class="card__body">{step.body}</p>
+            <ul role="list" class="check-list">
+              {step.detail.map((line) => (
+                <li>
+                  <Icon name="check" size={16} />
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </article>
+      ))
+    }
+  </section>
+
+  <section class="prose" aria-labelledby="grain">
+    <h2 id="grain">What "normalised" means in practice</h2>
+    <p>
+      Three vendors quote the same job in three shapes. One prices per 1,000 units, one
+      per pack of 250, one adds 18% GST as a separate line while another folds it into
+      the unit price. A fourth adds delivery only at the bottom of page two.
+    </p>
+    <p>
+      F9XR's Quotyy converts all of that into one unit basis and one landed total, so the
+      row you compare on is the row that matters. Where a conversion cannot be trusted — a
+      missing pack size, an ambiguous unit — the field is marked for review instead of
+      being guessed.
+    </p>
+  </section>
+
+  <section class="prose" aria-labelledby="ready">
+    <h2 id="ready">Common questions at this point</h2>
+    {faq.map((item) => (
+      <div class="stack stack--tight">
+        <h3>{item.q}</h3>
+        <p>{item.a}</p>
+      </div>
+    ))}
+  </section>
+</DocLayout>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="F9XR's Quotyy logo mark">
+  <rect width="512" height="512" rx="120" fill="#202124"/>
+  <!-- Two quote cards of different heights: the comparison idea, read as a quote mark -->
+  <rect x="112" y="128" width="112" height="256" rx="24" fill="#70B1FF"/>
+  <rect x="256" y="188" width="112" height="196" rx="24" fill="#4285F4"/>
+  <circle cx="168" cy="352" r="20" fill="#202124"/>
+  <circle cx="312" cy="352" r="20" fill="#202124"/>
+</svg>

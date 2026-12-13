@@ -1,0 +1,67 @@
+---
+import DocLayout from '../../layouts/DocLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { getCollection } from 'astro:content';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.published.getTime() - a.data.published.getTime()
+);
+
+const dateFormat = new Intl.DateTimeFormat('en-IN', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
+---
+
+<DocLayout
+  title="Blog"
+  description="Notes from F9XR Team on vendor quotes, landed cost, procurement arithmetic and building an AI product that keeps the maths in code."
+  path="/blog"
+  crumbs={[{ label: 'Resources', href: '/blog' }]}
+  crumbLabel="Blog"
+  eyebrow="Resources"
+  image="blog"
+  imageAlt="The F9XR's Quotyy blog"
+  related={[
+    { label: 'Guides', href: '/guides', description: 'Step-by-step how-tos for buying well.' },
+    { label: 'FAQ', href: '/faq', description: 'Product questions, answered.' },
+    { label: 'Changelog', href: '/changelog', description: 'What has shipped.' },
+  ]}
+>
+  <section aria-labelledby="posts">
+    <h2 id="posts" class="visually-hidden">All posts</h2>
+    <ul role="list" class="post-list">
+      {
+        posts.map((post) => (
+          <li class="post-item">
+            <article class="post-card">
+              <p class="micro">
+                <time datetime={post.data.published.toISOString()}>
+                  {dateFormat.format(post.data.published)}
+                </time>
+                {post.data.tags.length > 0 && (
+                  <span class="post-card__tags">
+                    {post.data.tags.map((tag) => (
+                      <span class="badge">{tag}</span>
+                    ))}
+                  </span>
+                )}
+              </p>
+              <h3 class="card__title card__title--sm">
+                <a class="post-card__link" href={`/blog/${post.id}`}>
+                  {post.data.title}
+                </a>
+              </h3>
+              <p class="card__body">{post.data.description}</p>
+              <span class="post-card__more" aria-hidden="true">
+                Read
+                <Icon name="arrow-right" size={16} />
+              </span>
+            </article>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</DocLayout>

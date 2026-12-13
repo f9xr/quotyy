@@ -1,0 +1,39 @@
+---
+/**
+ * App shell (PRD 11.2, 34.6).
+ *
+ * A single static page; all app routes are client-side hashes so nothing needs a
+ * server. Puter loads only from here, never on a marketing page.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/app.css';
+---
+
+<BaseLayout
+  title="App"
+  description="Open F9XR's Quotyy: create a request, drop in vendor quotes and read the comparison."
+  path="/app"
+  noindex
+>
+  <div class="shell app-main">
+    <div id="app" class="app-root">
+      <div class="app-loading">
+        <div class="skeleton" style="height:2rem;width:12rem"></div>
+        <div class="skeleton" style="height:1rem;width:24rem"></div>
+        <div class="skeleton" style="height:12rem;width:100%"></div>
+      </div>
+    </div>
+    <noscript>
+      <div class="notice" role="note">
+        <span>
+          The app needs JavaScript: extraction, comparison and storage all run in your browser.
+          The rest of the site works without it.
+        </span>
+      </div>
+    </noscript>
+  </div>
+</BaseLayout>
+
+<script>
+  import '../../app/main';
+</script>

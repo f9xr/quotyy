@@ -1,0 +1,226 @@
+---
+/**
+ * Seo (PRD 28.4).
+ *
+ * One component owns: title pattern, meta description, canonical, Open Graph,
+ * Twitter card, robots, hreflang and the JSON-LD graph (Organization, WebSite,
+ * WebApplication, plus optional BreadcrumbList / FAQPage / Article nodes).
+ * Values come from src/data/site.ts so NAP and social URLs can never drift.
+ */
+import { abs, pageTitle, site, socials } from '../data/site';
+
+export interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  /** Page title without the site suffix; omit on the homepage. */
+  title?: string;
+  description: string;
+  /** Canonical path on this host, e.g. "/features". */
+  path: string;
+  /** Slug of a generated card in public/og/, without extension. */
+  image?: string;
+  /** Alt text for the social image; required when `image` is set. */
+  imageAlt?: string;
+  type?: 'website' | 'article' | 'profile';
+  noindex?: boolean;
+  breadcrumbs?: Crumb[];
+  /** Extra schema.org nodes merged into the @graph. */
+  jsonLd?: Record<string, unknown>[];
+  article?: {
+    published: string;
+    updated?: string;
+    author?: string;
+  };
+}
+
+const {
+  title,
+  description,
+  path: canonicalPath,
+  image = 'default',
+  imageAlt = "F9XR's Quotyy — vendor quotes, extracted and compared",
+  type = 'website',
+  noindex = false,
+  breadcrumbs,
+  jsonLd = [],
+  article,
+} = Astro.props;
+
+const fullTitle = pageTitle(title);
+const canonical = abs(canonicalPath);
+const ogImage = abs(`/og/${image}.png`);
+const logo = abs('/brand/logo-mark.svg');
+
+const organization = {
+  '@type': 'Organization',
+  '@id': abs('/#organization'),
+  name: site.maker,
+  legalName: site.makerLegal,
+  url: site.home,
+  logo: {
+    '@type': 'ImageObject',
+    url: logo,
+    width: 512,
+    height: 512,
+  },
+  email: site.email,
+  telephone: site.phone,
+  contactPoint: [
+    {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      email: site.email,
+      telephone: site.phone,
+      availableLanguage: ['en', 'hi', 'te'],
+    },
+  ],
+  sameAs: socials.map((s) => s.href),
+};
+
+const website = {
+  '@type': 'WebSite',
+  '@id': abs('/#website'),
+  url: abs('/'),
+  name: site.name,
+  description: site.description,
+  inLanguage: 'en-IN',
+  publisher: { '@id': abs('/#organization') },
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: {
+      '@type': 'EntryPoint',
+      urlTemplate: abs('/sitemap?q={search_term_string}'),
+    },
+    'query-input': 'required name=search_term_string',
+  },
+};
+
+const application = {
+  '@type': 'WebApplication',
+  '@id': abs('/#webapp'),
+  name: site.name,
+  url: abs('/app'),
+  applicationCategory: 'BusinessApplication',
+  applicationSubCategory: 'Procurement',
+  operatingSystem: 'Web',
+  browserRequirements: 'Requires JavaScript and a modern browser',
+  description: site.description,
+  publisher: { '@id': abs('/#organization') },
+  isAccessibleForFree: true,
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'INR',
+    description: 'Free plan: 3 requests and 10 quote extractions per month.',
+  },
+  featureList: [
+    'AI extraction of quotes from PDF, image and spreadsheet',
+    'Landed total cost comparison',
+    'Weighted ranking with an explained recommendation',
+    'PDF and CSV export',
+  ],
+  screenshot: ogImage,
+};
+
+const breadcrumbNode =
+  breadcrumbs && breadcrumbs.length > 0
+    ? {
+        '@type': 'BreadcrumbList',
+        '@id': abs(canonicalPath) + '#breadcrumb',
+        itemListElement: breadcrumbs.map((crumb, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: crumb.label,
+          ...(crumb.href ? { item: abs(crumb.href) } : {}),
+        })),
+      }
+    : null;
+
+const articleNode =
+  type === 'article' && article
+    ? {
+        '@type': 'Article',
+        '@id': abs(canonicalPath) + '#article',
+        headline: title ?? fullTitle,
+        description,
+        datePublished: article.published,
+        dateModified: article.updated ?? article.published,
+        author: { '@type': 'Organization', name: article.author ?? site.maker },
+        publisher: { '@id': abs('/#organization') },
+        mainEntityOfPage: canonical,
+        image: ogImage,
+        inLanguage: 'en-IN',
+      }
+    : null;
+
+const graph = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    organization,
+    website,
+    application,
+    ...(breadcrumbNode ? [breadcrumbNode] : []),
+    ...(articleNode ? [articleNode] : []),
+    ...jsonLd,
+  ],
+};
+---
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+<meta
+  name="robots"
+  content={noindex
+    ? 'noindex, nofollow'
+    : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'}
+/>
+<meta name="author" content={site.maker} />
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#202124" media="(prefers-color-scheme: dark)" />
+
+{
+  noindex ? (
+    <meta name="googlebot" content="noindex, nofollow" />
+  ) : (
+    <>
+      <link rel="alternate" hreflang="en-in" href={canonical} />
+      <link rel="alternate" hreflang="x-default" href={canonical} />
+    </>
+  )
+}
+
+<!-- Open Graph -->
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:locale" content="en_IN" />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={imageAlt} />
+{
+  article && (
+    <>
+      <meta property="article:published_time" content={article.published} />
+      <meta property="article:modified_time" content={article.updated ?? article.published} />
+      <meta property="article:author" content={site.maker} />
+    </>
+  )
+}
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+<meta name="twitter:image:alt" content={imageAlt} />
+
+<!-- Structured data -->
+<script type="application/ld+json" set:html={JSON.stringify(graph)} is:inline />

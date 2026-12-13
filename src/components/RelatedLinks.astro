@@ -1,0 +1,74 @@
+---
+/**
+ * Related links block (PRD 24.2 rule 3: at least three related links per page)
+ * plus Previous / Next navigation for pages in a series (PRD 26, [ and ]).
+ */
+import Icon from './Icon.astro';
+
+interface Link {
+  label: string;
+  href: string;
+  description?: string;
+}
+
+interface Props {
+  title?: string;
+  links: Link[];
+  prev?: Link;
+  next?: Link;
+}
+
+const { title = 'Related', links, prev, next } = Astro.props;
+---
+
+{
+  (prev || next) && (
+    <nav class="series-nav" aria-label="Pages in this series">
+      {prev ? (
+        <a class="series-nav__link" href={prev.href} data-series-prev>
+          <Icon name="arrow-left" size={16} />
+          <span>
+            <span class="micro">Previous</span>
+            <span class="series-nav__label">{prev.label}</span>
+          </span>
+        </a>
+      ) : (
+        <span />
+      )}
+      {next && (
+        <a class="series-nav__link series-nav__link--next" href={next.href} data-series-next>
+          <span>
+            <span class="micro">Next</span>
+            <span class="series-nav__label">{next.label}</span>
+          </span>
+          <Icon name="arrow-right" size={16} />
+        </a>
+      )}
+    </nav>
+  )
+}
+
+{
+  links.length > 0 && (
+    <aside class="related" aria-labelledby="related-title">
+      <h2 class="related__title" id="related-title">
+        {title}
+      </h2>
+      <ul role="list" class="related__list">
+        {links.map((link) => (
+          <li class="related__item">
+            <a class="card card--link related__card" href={link.href}>
+              <span class="related__label">{link.label}</span>
+              {link.description && (
+                <span class="related__desc">{link.description}</span>
+              )}
+              <span class="related__arrow" aria-hidden="true">
+                <Icon name="arrow-right" size={16} />
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  )
+}

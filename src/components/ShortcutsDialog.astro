@@ -1,0 +1,57 @@
+---
+/**
+ * Shortcuts help dialog (PRD 26). Content is generated from src/data/shortcuts.ts
+ * so the help can never drift from the behaviour.
+ */
+import Icon from './Icon.astro';
+import { groupedShortcuts } from '../data/shortcuts';
+
+const groups = groupedShortcuts();
+---
+
+<dialog id="shortcuts-dialog" aria-labelledby="shortcuts-title">
+  <div class="dialog__head">
+    <h2 class="dialog__title" id="shortcuts-title">Keyboard shortcuts</h2>
+    <button
+      type="button"
+      class="icon-btn dialog__close"
+      data-close-dialog
+      aria-label="Close shortcuts"
+    >
+      <Icon name="x" size={18} />
+    </button>
+  </div>
+  <div class="dialog__body">
+    {
+      groups.map((group) => (
+        <section class="shortcuts-group" aria-labelledby={`shortcuts-${group.group.replace(/\s+/g, '-').toLowerCase()}`}>
+          <h3
+            class="search__group-label"
+            id={`shortcuts-${group.group.replace(/\s+/g, '-').toLowerCase()}`}
+          >
+            {group.group}
+          </h3>
+          <div class="shortcuts">
+            {group.items.map((item) => (
+              <div class="shortcut">
+                <span>{item.label}</span>
+                <span class="shortcut__keys">
+                  {item.keys.map((key, index) => (
+                    <>
+                      {index > 0 && <span class="shortcut__plus">or</span>}
+                      <kbd class="kbd">{key}</kbd>
+                    </>
+                  ))}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      ))
+    }
+    <p class="micro shortcuts-note">
+      Shortcuts are disabled while you are typing in a field. Every shortcut also has a
+      clickable equivalent.
+    </p>
+  </div>
+</dialog>

@@ -1,0 +1,31 @@
+# F9XR's Quotyy
+
+> AI-powered quotation collection and comparison by F9XR Team. Upload vendor quotes
+> (PDF, image, spreadsheet, pasted text), get one structured comparison with landed
+> total cost, risk flags and an explained recommendation. Astro static site on GitHub
+> Pages, with auth, storage and AI provided by Puter.js.
+
+## Product
+- [Features](https://quotyy.f9xr.org/features): extraction, normalisation, landed cost, scoring, export
+- [How it works](https://quotyy.f9xr.org/how-it-works): describe, collect, compare
+- [Compare quotes](https://quotyy.f9xr.org/product/compare-quotes): the comparison table explained
+- [Vendor replies](https://quotyy.f9xr.org/product/vendor-replies): how vendors reply without an account
+- [Pricing](https://quotyy.f9xr.org/pricing): free plan, plans in validation
+- [FAQ](https://quotyy.f9xr.org/faq): privacy, cost, accuracy
+
+## Solutions
+- [Small business](https://quotyy.f9xr.org/solutions/small-business)
+- [Procurement teams](https://quotyy.f9xr.org/solutions/procurement-teams)
+- [Freelancers and events](https://quotyy.f9xr.org/solutions/freelancers-events)
+- [Printing and packaging](https://quotyy.f9xr.org/solutions/printing-packaging)
+- [IT hardware](https://quotyy.f9xr.org/solutions/it-hardware)
+
+## Writing
+- [Blog](https://quotyy.f9xr.org/blog)
+- [Guides](https://quotyy.f9xr.org/guides)
+
+## Company
+- [About F9XR Team](https://quotyy.f9xr.org/company/about)
+- [Contact](https://quotyy.f9xr.org/company/contact)
+- [Privacy](https://quotyy.f9xr.org/legal/privacy)
+- [Terms](https://quotyy.f9xr.org/legal/terms)

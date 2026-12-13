@@ -1,0 +1,10 @@
+# robots.txt for F9XR's Quotyy, made by F9XR Team
+# Contact: hello@f9xr.org
+
+User-agent: *
+Allow: /
+Disallow: /app/
+Disallow: /vendor/reply/
+Disallow: /_astro/
+
+Sitemap: https://quotyy.f9xr.org/sitemap.xml

@@ -1,0 +1,76 @@
+---
+import DocLayout from '../../layouts/DocLayout.astro';
+import SocialLinks from '../../components/SocialLinks.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../data/site';
+---
+
+<DocLayout
+  title="About F9XR Team"
+  description="F9XR Team builds, invests in, publishes and markets digital services and businesses that elevate productivity. F9XR's Quotyy is our vendor quote comparison product."
+  path="/company/about"
+  crumbs={[{ label: 'Company', href: '/company/about' }]}
+  crumbLabel="About"
+  eyebrow="Company"
+  image="company"
+  imageAlt="About F9XR Team, the maker of F9XR's Quotyy"
+  related={[
+    { label: 'Contact', href: '/company/contact', description: 'Email, phone and social profiles.' },
+    { label: 'Privacy', href: '/legal/privacy', description: 'What we store and what we never see.' },
+    { label: 'Changelog', href: '/changelog', description: 'What has shipped so far.' },
+  ]}
+>
+  <section class="prose" aria-labelledby="who">
+    <h2 id="who">F9XR Team</h2>
+    <p>{site.tagline}</p>
+    <p>
+      F9XR's Quotyy is one of those services. It exists because buying anything from vendors
+      is still done by hand: quotes arrive as PDFs, screenshots and pasted WhatsApp messages,
+      get retyped into a spreadsheet, and the cheapest headline price wins by default even
+      when it is not the cheapest outcome.
+    </p>
+    <p>
+      The product takes the tedious half of that — reading the quotes, normalising units,
+      currency and tax, and doing the arithmetic — and leaves the judgement with you. It
+      never pretends a language model is a calculator, and it never hides the number behind a
+      score.
+    </p>
+  </section>
+
+  <section class="prose" aria-labelledby="how">
+    <h2 id="how">How we build</h2>
+    <ul>
+      <li>
+        <strong>The site is static.</strong> Astro, deployed to GitHub Pages. No server of ours
+        holds your data, and no API key sits in a bundle.
+      </li>
+      <li>
+        <strong>Puter does the cloud work.</strong> Sign-in, storage and AI calls run through
+        Puter on a user-pays model, in your account rather than ours.
+      </li>
+      <li>
+        <strong>Numbers are computed, not generated.</strong> Extraction and explanation are
+        model work; every total, conversion and rank is deterministic code.
+      </li>
+      <li>
+        <strong>Everything exports.</strong> JSON, CSV and PDF, at any time, for any record.
+      </li>
+    </ul>
+  </section>
+
+  <section class="prose" aria-labelledby="contact">
+    <h2 id="contact">Talk to us</h2>
+    <p>
+      Questions, bugs, or a beta request: <a href={`mailto:${site.email}`}>{site.email}</a> or{' '}
+      <a href={`tel:${site.phoneHref}`}>{site.phone}</a>. There is no support queue, so a real
+      person answers.
+    </p>
+    <SocialLinks variant="inline" />
+    <p>
+      <a class="btn btn--outline" href={site.home} rel="noopener noreferrer" target="_blank">
+        f9xr.org
+        <Icon name="external-link" size={16} />
+      </a>
+    </p>
+  </section>
+</DocLayout>

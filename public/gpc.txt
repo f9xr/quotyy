@@ -1,0 +1,7 @@
+Global Privacy Control: honoured.
+When a visitor sends the Sec-GPC: 1 header or enables
+navigator.globalPrivacyControl, F9XR's Quotyy does not load
+analytics and does not share personal data with third parties.
+
+Machine-readable statement: /.well-known/gpc.json
+Contact: hello@f9xr.org

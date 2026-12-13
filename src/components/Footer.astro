@@ -1,0 +1,92 @@
+---
+/**
+ * Footer (PRD 24.3): reveal effect target, link columns for every hub,
+ * contact details, social icons, copyright and a back-to-top control.
+ * The real height is measured at runtime into --footer-h.
+ */
+import Icon from './Icon.astro';
+import SocialLinks from './SocialLinks.astro';
+import { footerColumns, site } from '../data/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer" data-footer>
+  <div class="shell">
+    <div class="site-footer__grid">
+      <div class="site-footer__brand">
+        <a class="site-logo" href="/" aria-label={`${site.name} home`}>
+          <svg
+            class="site-logo__mark"
+            viewBox="0 0 512 512"
+            width="28"
+            height="28"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <rect width="512" height="512" rx="120" fill="#202124"></rect>
+            <rect x="112" y="128" width="112" height="256" rx="24" fill="#70B1FF"></rect>
+            <rect x="256" y="188" width="112" height="196" rx="24" fill="#4285F4"></rect>
+            <circle cx="168" cy="352" r="20" fill="#202124"></circle>
+            <circle cx="312" cy="352" r="20" fill="#202124"></circle>
+          </svg>
+          <span class="site-logo__name">F9XR's <em>Quotyy</em></span>
+        </a>
+        <p class="site-footer__tagline">{site.tagline}</p>
+        <ul role="list" class="site-footer__list">
+          <li>
+            <a class="site-footer__link" href={`mailto:${site.email}`}>{site.email}</a>
+          </li>
+          <li>
+            <a class="site-footer__link" href={`tel:${site.phoneHref}`}>{site.phone}</a>
+          </li>
+          <li>
+            <a
+              class="site-footer__link"
+              href={site.home}
+              rel="noopener noreferrer"
+              target="_blank"
+            >f9xr.org<span class="visually-hidden"> (opens in a new tab)</span></a>
+          </li>
+        </ul>
+        <SocialLinks variant="footer" />
+      </div>
+
+      {
+        footerColumns.map((column) => (
+          <nav class="site-footer__col" aria-label={column.title}>
+            <h2 class="site-footer__col-title">{column.title}</h2>
+            <ul role="list" class="site-footer__list">
+              {column.links.map((link) => (
+                <li>
+                  <a class="site-footer__link" href={link.href}>
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+    </div>
+
+    <div class="site-footer__bottom">
+      <p class="micro">
+        &copy; {year} {site.maker}. {site.name} is made by {site.maker}.
+      </p>
+      <div class="site-footer__bottom-actions">
+        <button type="button" class="btn btn--quiet btn--sm" data-open-help>
+          <Icon name="help-circle" size={16} />
+          Keyboard shortcuts
+        </button>
+        <a class="btn btn--quiet btn--sm" href="/sitemap">Sitemap</a>
+        <button type="button" class="btn btn--quiet btn--sm" data-back-to-top>
+          <Icon name="arrow-up-right" size={16} class="rotate-270" />
+          Back to top
+        </button>
+      </div>
+    </div>
+
+    <div class="site-footer__rule" aria-hidden="true"></div>
+  </div>
+</footer>

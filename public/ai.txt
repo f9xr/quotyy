@@ -1,0 +1,15 @@
+# ai.txt for F9XR's Quotyy, made by F9XR Team
+# Contact: hello@f9xr.org
+# Policy: retrieval and citation are welcome; training use requires written permission.
+
+User-agent: *
+Allow: /
+Allow: /blog/
+Allow: /guides/
+Allow: /faq/
+Allow: /solutions/
+Disallow: /app/
+Disallow: /vendor/
+
+# Training use of site content requires written permission.
+# Ask at hello@f9xr.org.

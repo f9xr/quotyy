@@ -1,0 +1,43 @@
+---
+/**
+ * Breadcrumbs with BreadcrumbList JSON-LD (PRD 24.2 rule 2).
+ * Every child page shows a visible trail back to its hub and Home.
+ */
+import Icon from './Icon.astro';
+import type { Crumb } from './Seo.astro';
+
+interface Props {
+  crumbs: Crumb[];
+}
+
+const { crumbs } = Astro.props;
+const trail: Crumb[] = [{ label: 'Home', href: '/' }, ...crumbs];
+---
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <ol class="breadcrumbs__list">
+    {
+      trail.map((crumb, index) => {
+        const isLast = index === trail.length - 1;
+        return (
+          <li>
+            {crumb.href && !isLast ? (
+              <a class="breadcrumbs__link" href={crumb.href}>
+                {crumb.label}
+              </a>
+            ) : (
+              <span class="breadcrumbs__current" aria-current="page">
+                {crumb.label}
+              </span>
+            )}
+            {!isLast && (
+              <span class="breadcrumbs__sep" aria-hidden="true">
+                <Icon name="chevron-right" size={12} strokeWidth={2} />
+              </span>
+            )}
+          </li>
+        );
+      })
+    }
+  </ol>
+</nav>

@@ -1,0 +1,60 @@
+---
+import DocLayout from '../../layouts/DocLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { getCollection } from 'astro:content';
+
+const guides = (await getCollection('guides', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order
+);
+---
+
+<DocLayout
+  title="Guides"
+  description="Practical guides to comparing vendor quotes: normalising units and tax, choosing scoring weights, and writing a request that vendors actually answer."
+  path="/guides"
+  crumbs={[{ label: 'Resources', href: '/blog' }]}
+  crumbLabel="Guides"
+  eyebrow="Resources"
+  image="guides"
+  imageAlt="Guides for comparing vendor quotations"
+  related={[
+    { label: 'Blog', href: '/blog', description: 'Notes and worked examples.' },
+    { label: 'How it works', href: '/how-it-works', description: 'The product flow, step by step.' },
+    { label: 'FAQ', href: '/faq', description: 'Common questions about the product.' },
+  ]}
+>
+  <section aria-labelledby="all-guides">
+    <div class="section-head">
+      <h2 id="all-guides">Read in order, or start where it hurts</h2>
+      <p class="lede">
+        Each guide stands alone, and each one is the checklist the product follows
+        internally.
+      </p>
+    </div>
+    <ul role="list" class="post-list">
+      {
+        guides.map((guide, index) => (
+          <li class="post-item">
+            <article class="post-card">
+              <p class="micro">
+                <span class="step__num" aria-hidden="true">
+                  {index + 1}
+                </span>
+              </p>
+              <h3 class="card__title card__title--sm">
+                <a class="post-card__link" href={`/guides/${guide.id}`}>
+                  {guide.data.title}
+                </a>
+              </h3>
+              <p class="card__body">{guide.data.description}</p>
+              <span class="post-card__more" aria-hidden="true">
+                Open guide
+                <Icon name="arrow-right" size={16} />
+              </span>
+            </article>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</DocLayout>

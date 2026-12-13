@@ -1,0 +1,122 @@
+---
+/**
+ * HTML sitemap (PRD 24.2 rule 6, 28.2).
+ *
+ * Lists every page on the site, including blog posts and guides, and supports
+ * `?q=` so the WebSite SearchAction has a real, crawlable target.
+ */
+import DocLayout from '../layouts/DocLayout.astro';
+import { getCollection } from 'astro:content';
+import { routeGroups } from '../data/routes';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.published.getTime() - a.data.published.getTime()
+);
+const guides = (await getCollection('guides', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order
+);
+
+const groups = [
+  ...routeGroups,
+  {
+    title: 'Blog posts',
+    hub: '/blog',
+    links: posts.map((post) => ({ label: post.data.title, href: `/blog/${post.id}` })),
+  },
+  {
+    title: 'Guides',
+    hub: '/guides',
+    links: guides.map((guide) => ({ label: guide.data.title, href: `/guides/${guide.id}` })),
+  },
+];
+
+const total = groups.reduce((sum, group) => sum + group.links.length, 0);
+---
+
+<DocLayout
+  title="Sitemap"
+  description="Every page on F9XR's Quotyy in one list: product pages, solutions, guides, blog posts, company pages and legal terms."
+  path="/sitemap"
+  crumbs={[{ label: 'Resources', href: '/blog' }]}
+  crumbLabel="Sitemap"
+  eyebrow="Resources"
+  image="sitemap"
+  imageAlt="A list of every page on F9XR's Quotyy"
+  related={[
+    { label: 'Home', href: '/', description: 'Start at the top.' },
+    { label: 'Blog', href: '/blog', description: 'Notes from F9XR Team.' },
+    { label: 'Guides', href: '/guides', description: 'Practical procurement how-tos.' },
+  ]}
+>
+  <section aria-labelledby="filter">
+    <h2 id="filter" class="visually-hidden">Filter pages</h2>
+    <div class="search__field sitemap-filter">
+      <label class="visually-hidden" for="sitemap-q">Filter pages</label>
+      <input
+        class="search__input"
+        id="sitemap-q"
+        type="search"
+        placeholder={`Filter ${total} pages`}
+        autocomplete="off"
+        spellcheck="false"
+      />
+    </div>
+    <p class="micro" id="sitemap-count" role="status" aria-live="polite">{total} pages.</p>
+  </section>
+
+  {
+    groups.map((group) => (
+      <section class="sitemap-group" aria-labelledby={`sitemap-${group.title.replace(/\s+/g, '-').toLowerCase()}`}>
+        <h2 id={`sitemap-${group.title.replace(/\s+/g, '-').toLowerCase()}`}>{group.title}</h2>
+        <ul role="list" class="sitemap-list">
+          {group.links.map((link) => (
+            <li>
+              <a class="catalog__link" href={link.href}>
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</DocLayout>
+
+<script>
+  const input = document.getElementById('sitemap-q') as HTMLInputElement | null;
+  const count = document.getElementById('sitemap-count');
+  const items = Array.from(
+    document.querySelectorAll<HTMLElement>('.sitemap-list li')
+  ).map((li) => ({
+    el: li,
+    text: (li.textContent ?? '').toLowerCase(),
+  }));
+
+  function apply() {
+    const query = (input?.value ?? '').trim().toLowerCase();
+    let shown = 0;
+    for (const item of items) {
+      const match = query === '' || item.text.includes(query);
+      item.el.hidden = !match;
+      if (match) shown += 1;
+    }
+    if (count) {
+      count.textContent =
+        query === '' ? `${items.length} pages.` : `${shown} of ${items.length} pages match.`;
+    }
+    // Hide empty groups.
+    for (const section of document.querySelectorAll<HTMLElement>('.sitemap-group')) {
+      const list = section.querySelector('.sitemap-list');
+      const visible = list?.querySelectorAll('li:not([hidden])').length ?? 0;
+      section.hidden = visible === 0;
+    }
+  }
+
+  if (input) {
+    const params = new URLSearchParams(window.location.search);
+    const initial = params.get('q');
+    if (initial) input.value = initial;
+    input.addEventListener('input', apply);
+    apply();
+  }
+</script>

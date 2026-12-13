@@ -1,0 +1,129 @@
+---
+import DocLayout from '../../layouts/DocLayout.astro';
+import Icon from '../../components/Icon.astro';
+
+const paths = [
+  {
+    title: 'Reply by email with the quote attached',
+    status: 'Available now',
+    live: true,
+    body: 'The request goes out as an email you control. The vendor replies with their PDF, scan or spreadsheet, you drop the attachment into the request and it is extracted. No vendor account, no vendor password, no vendor training.',
+  },
+  {
+    title: 'Structured reply form',
+    status: 'Planned',
+    live: false,
+    body: 'A vendor opens a link and types their price into a small form: item, quantity, unit price, tax, delivery, validity. The values arrive already structured, so extraction is exact and nothing needs OCR.',
+  },
+  {
+    title: 'Forwarded quotes, any format',
+    status: 'Available now',
+    live: true,
+    body: 'A messy thread with three attachments and a screenshot from WhatsApp can be forwarded as one message. Whatever is inside is read as a quote, and anything readable becomes a field.',
+  },
+];
+
+const declines = [
+  'A vendor can decline with an optional reason, so you know a silence from a no.',
+  'A revised quote creates a new version; the earlier figures stay in the history.',
+  'Every version keeps its source document, so a challenge is answered by the file itself.',
+];
+---
+
+<DocLayout
+  title="Vendor replies"
+  description="How vendors send quotes without creating an account: reply by email with the file attached, or use a short structured form. Nothing to install, nothing to sign up for."
+  path="/product/vendor-replies"
+  crumbs={[{ label: 'Product', href: '/features' }]}
+  crumbLabel="Vendor replies"
+  eyebrow="Product"
+  image="vendor-replies"
+  imageAlt="How a vendor sends a quote to F9XR's Quotyy without an account"
+  related={[
+    {
+      label: 'Compare quotes',
+      href: '/product/compare-quotes',
+      description: 'What happens once the quotes are in.',
+    },
+    {
+      label: 'Features',
+      href: '/features',
+      description: 'Extraction from PDF, scan, spreadsheet or text.',
+    },
+    {
+      label: 'Procurement teams',
+      href: '/solutions/procurement-teams',
+      description: 'An audit trail for every request and reply.',
+    },
+  ]}
+>
+  <section class="prose" aria-labelledby="premise">
+    <h2 id="premise">The vendor is the bottleneck, so the vendor gets the easy path</h2>
+    <p>
+      Every quote-collection tool eventually asks a busy vendor to make an account. That is
+      where response rates die. A vendor who sells print or hardware all day has no reason
+      to register for a buyer's software, and will not.
+    </p>
+    <p>
+      So F9XR's Quotyy does the work on the buyer's side. Vendors reply the way they already
+      do — email, with the file attached — and the reading happens after the fact.
+    </p>
+  </section>
+
+  <section aria-labelledby="paths">
+    <div class="section-head">
+      <h2 id="paths">Three ways a reply arrives</h2>
+      <p class="lede">The first and third work today. The structured form is next.</p>
+    </div>
+    <div class="grid grid--3">
+      {
+        paths.map((path) => (
+          <article class="card">
+            <span class:list={['badge', path.live ? 'badge--winner' : '']}>{path.status}</span>
+            <h3 class="card__title card__title--sm">{path.title}</h3>
+            <p class="card__body">{path.body}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="prose" aria-labelledby="mechanics">
+    <h2 id="mechanics">What the vendor actually sees</h2>
+    <p>
+      A short message with the requirement restated in the vendor's language, the quantity,
+      the specification, the delivery location, the date and the deadline. No portal, no
+      login, no "please upload to our system". If the vendor prefers to send a price list, a
+      photo of a printed quote or a voice note transcribed into text, all of it can be read.
+    </p>
+    <h3>On the buyer's side</h3>
+    <ul>
+      {
+        declines.map((line) => (
+          <li>{line}</li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="honest">
+    <div class="section-head">
+      <h2 id="honest">Where this genuinely stands today</h2>
+    </div>
+    <div class="notice" role="note">
+      <Icon name="info" size={18} />
+      <div>
+        <p>
+          Sending requests automatically and receiving inbound email at a dedicated address
+          per request are the next release, not the current one. Today you send the request
+          from your own email — the product drafts it and gives you the text to copy — and
+          you drop the replies in yourself.
+        </p>
+        <p class="micro">
+          The order is deliberate: extraction quality matters more than send automation, and
+          it has to be proven on real quotes first.
+        </p>
+      </div>
+    </div>
+  </section>
+</DocLayout>

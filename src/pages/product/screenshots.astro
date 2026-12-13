@@ -1,0 +1,166 @@
+---
+import DocLayout from '../../layouts/DocLayout.astro';
+import Icon from '../../components/Icon.astro';
+
+const screens = [
+  {
+    title: 'Dashboard',
+    caption: 'Open requests, quotes waiting for review, and comparisons ready to decide.',
+    kind: 'dashboard',
+  },
+  {
+    title: 'Review extraction',
+    caption: 'The original document on the left, extracted fields on the right, low-confidence values highlighted.',
+    kind: 'review',
+  },
+  {
+    title: 'Comparison',
+    caption: 'Vendor columns, item rows, landed totals, risk flags and the winner badge.',
+    kind: 'compare',
+  },
+  {
+    title: 'Recommendation',
+    caption: 'The reasoning in plain language, citing only values present in the comparison.',
+    kind: 'why',
+  },
+];
+---
+
+<DocLayout
+  title="Screenshots"
+  description="The interface of F9XR's Quotyy: dashboard, extraction review, side-by-side comparison and the recommendation panel."
+  path="/product/screenshots"
+  crumbs={[{ label: 'Product', href: '/features' }]}
+  crumbLabel="Screenshots"
+  eyebrow="Product"
+  image="screenshots"
+  imageAlt="Screens of F9XR's Quotyy"
+  related={[
+    { label: 'Compare quotes', href: '/product/compare-quotes', description: 'The table, explained.' },
+    { label: 'How it works', href: '/how-it-works', description: 'The flow end to end.' },
+    { label: 'Features', href: '/features', description: 'Everything the app does.' },
+  ]}
+>
+  <section class="prose" aria-labelledby="note">
+    <h2 id="note">Interface previews, drawn in the same design system</h2>
+    <p>
+      These are live previews built from the same components and tokens as the app, not
+      photographs. Screens that show data are illustrative: the vendors and prices are
+      fictional. The product is still pre-release, so this page updates as the interface
+      does — and once the demo mode ships, generated screenshots replace these previews.
+    </p>
+  </section>
+
+  <section aria-labelledby="grid">
+    <h2 id="grid" class="visually-hidden">Screen previews</h2>
+    <div class="shot-grid">
+      {
+        screens.map((screen) => (
+          <figure class="shot">
+            <div class="shot__frame">
+              <div class="shot__bar" aria-hidden="true">
+                <span class="shot__dot" />
+                <span class="shot__dot" />
+                <span class="shot__dot" />
+              </div>
+              <div class:list={['shot__body', `shot__body--${screen.kind}`]}>
+                {screen.kind === 'dashboard' && (
+                  <>
+                    <div class="mock-head">
+                      <span class="mock-title">Requests</span>
+                      <span class="mock-pill">New request</span>
+                    </div>
+                    <div class="mock-rows">
+                      <div class="mock-row">
+                        <span class="mock-line mock-line--wide" />
+                        <span class="badge badge--winner">Compared</span>
+                      </div>
+                      <div class="mock-row">
+                        <span class="mock-line" />
+                        <span class="badge">Needs review</span>
+                      </div>
+                      <div class="mock-row">
+                        <span class="mock-line mock-line--short" />
+                        <span class="badge">Collecting</span>
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {screen.kind === 'review' && (
+                  <div class="mock-split">
+                    <div class="mock-doc">
+                      <span class="mock-line mock-line--wide" />
+                      <span class="mock-line" />
+                      <span class="mock-line mock-line--short" />
+                      <span class="mock-line" />
+                      <span class="mock-line mock-line--wide" />
+                    </div>
+                    <div class="mock-fields">
+                      <div class="mock-field">
+                        <span class="micro">Vendor</span>
+                        <span class="mock-input" />
+                      </div>
+                      <div class="mock-field mock-field--warn">
+                        <span class="micro">Shipping</span>
+                        <span class="mock-input" />
+                      </div>
+                      <div class="mock-field">
+                        <span class="micro">Valid until</span>
+                        <span class="mock-input" />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {screen.kind === 'compare' && (
+                  <div class="mock-table">
+                    <div class="mock-table__head">
+                      <span />
+                      <span>A</span>
+                      <span>B</span>
+                      <span>C</span>
+                    </div>
+                    <div class="mock-table__row"><span /><span /><span /><span /></div>
+                    <div class="mock-table__row"><span /><span /><span /><span /></div>
+                    <div class="mock-table__row mock-table__row--total">
+                      <span /><span /><span class="mock-best" /><span />
+                    </div>
+                  </div>
+                )}
+
+                {screen.kind === 'why' && (
+                  <div class="mock-why">
+                    <span class="badge badge--winner">Best value</span>
+                    <span class="mock-line mock-line--wide" />
+                    <span class="mock-line" />
+                    <span class="mock-line mock-line--wide" />
+                    <span class="mock-line mock-line--short" />
+                  </div>
+                )}
+              </div>
+            </div>
+            <figcaption class="shot__caption">
+              <span class="shot__title">{screen.title}</span>
+              <span class="micro">{screen.caption}</span>
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="prose" aria-labelledby="want">
+    <h2 id="want">Want to see it with your own quotes?</h2>
+    <p>
+      The fastest path is to upload two or three real quotes and check the extraction against
+      the source documents yourself. Nothing is shared with F9XR Team.
+    </p>
+    <p>
+      <a class="btn btn--primary" href="/app">
+        Open the app
+        <Icon name="arrow-right" size={18} />
+      </a>
+    </p>
+  </section>
+</DocLayout>

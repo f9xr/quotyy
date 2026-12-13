@@ -1,0 +1,17 @@
+/* TEAM */
+Organisation: F9XR Team
+Site: https://f9xr.org
+Contact: hello@f9xr.org
+Phone: +91 91234-42431
+LinkedIn: https://linkedin.com/company/f9xrteam
+GitHub: https://github.com/f9xr
+
+/* THANKS */
+Astro, Lucide, Simple Icons, Pagefind, Puter
+
+/* SITE */
+Product: F9XR's Quotyy
+Last update: 2026/12/13
+Standards: HTML5, CSS3, ES2022
+Components: Astro, TypeScript, Lucide icons, Pagefind
+Hosting: GitHub Pages

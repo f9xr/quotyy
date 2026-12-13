@@ -1,0 +1,74 @@
+---
+import { getCollection, render } from 'astro:content';
+import DocLayout from '../../layouts/DocLayout.astro';
+import type { CollectionEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.published.getTime() - a.data.published.getTime()
+  );
+
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      prev: posts[index + 1] ?? null,
+      next: posts[index - 1] ?? null,
+      others: posts.filter((item) => item.id !== post.id).slice(0, 3),
+    },
+  }));
+}
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  prev: CollectionEntry<'blog'> | null;
+  next: CollectionEntry<'blog'> | null;
+  others: CollectionEntry<'blog'>[];
+}
+
+const { post, prev, next, others } = Astro.props;
+const { Content } = await render(post);
+
+const dateFormat = new Intl.DateTimeFormat('en-IN', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+---
+
+<DocLayout
+  title={post.data.title}
+  description={post.data.description}
+  path={`/blog/${post.id}`}
+  crumbs={[{ label: 'Blog', href: '/blog' }]}
+  crumbLabel={post.data.title}
+  eyebrow={`Blog · ${dateFormat.format(post.data.published)}`}
+  image={post.data.image}
+  imageAlt={post.data.title}
+  type="article"
+  article={{
+    published: post.data.published.toISOString(),
+    updated: post.data.updated?.toISOString(),
+  }}
+  related={others.map((item) => ({
+    label: item.data.title,
+    href: `/blog/${item.id}`,
+    description: item.data.description,
+  }))}
+  relatedTitle="More from the blog"
+  prev={prev ? { label: prev.data.title, href: `/blog/${prev.id}` } : undefined}
+  next={next ? { label: next.data.title, href: `/blog/${next.id}` } : undefined}
+>
+  <article class="prose">
+    <Content />
+    {
+      post.data.tags.length > 0 && (
+        <p class="post-tags">
+          {post.data.tags.map((tag) => (
+            <span class="badge">{tag}</span>
+          ))}
+        </p>
+      )
+    }
+  </article>
+</DocLayout>
