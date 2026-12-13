@@ -15,9 +15,9 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -37,8 +37,8 @@ jobs:
         with:
           args: >-
             --no-progress
-            --base https://quotyy.f9xr.org
             --offline
+            --root-dir dist
             --include-fragments
             'dist/**/*.html'
           fail: true
@@ -50,7 +50,9 @@ jobs:
         with:
           args: >-
             --no-progress
+            --root-dir dist
             --exclude-loopback
+            --exclude 'quotyy.f9xr.org'
             'dist/**/*.html'
 
       - name: Lighthouse CI

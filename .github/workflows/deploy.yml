@@ -18,12 +18,18 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          # Switch Pages from "deploy from a branch" to this workflow on first run.
+          enablement: true
 
       - name: Install
         run: npm ci
@@ -40,20 +46,33 @@ jobs:
       - name: Consistency audit
         run: npm run audit:consistency
 
-      - name: Broken-link audit
+      - name: Internal links (blocking)
         uses: lycheeverse/lychee-action@v2
         with:
           args: >-
             --no-progress
-            --base https://quotyy.f9xr.org
+            --offline
+            --root-dir dist
+            --include-fragments
+            'dist/**/*.html'
+          fail: true
+
+      # External sites rate-limit and go down. Report failures, never block a deploy.
+      - name: External links (report only)
+        uses: lycheeverse/lychee-action@v2
+        continue-on-error: true
+        with:
+          args: >-
+            --no-progress
+            --root-dir dist
             --exclude-loopback
+            --exclude 'quotyy.f9xr.org'
             --exclude 'linkedin.com'
             --exclude 'facebook.com'
             --exclude 'pinterest.com'
             --exclude 'instagram.com'
             --exclude 'youtube.com'
             'dist/**/*.html'
-          fail: true
 
       - uses: actions/upload-pages-artifact@v3
         with:
