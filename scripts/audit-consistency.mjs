@@ -241,6 +241,7 @@ async function main() {
     'icon-192.png',
     'icon-512.png',
     '.nojekyll',
+    'pdf.worker.min.mjs',
     '.well-known/gpc.json',
   ]) {
     try {
