@@ -46,13 +46,18 @@ jobs:
       - name: Consistency audit
         run: npm run audit:consistency
 
+      - name: Stage link-check root
+        run: |
+          mkdir -p .linkcheck
+          ln -s "$GITHUB_WORKSPACE/dist" .linkcheck/quotyy
+
       - name: Internal links (blocking)
         uses: lycheeverse/lychee-action@v2
         with:
           args: >-
             --no-progress
             --offline
-            --root-dir dist
+            --root-dir .linkcheck
             --include-fragments
             'dist/**/*.html'
           fail: true
@@ -64,7 +69,7 @@ jobs:
         with:
           args: >-
             --no-progress
-            --root-dir dist
+            --root-dir .linkcheck
             --exclude-loopback
             --exclude 'quotyy.f9xr.org'
             --exclude 'linkedin.com'

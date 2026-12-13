@@ -7,6 +7,23 @@
  * maker is "F9XR Team". Never "F9XRs", never "Quotty".
  */
 
+/**
+ * Deployment origin and path. Astro injects `SITE` and `BASE_URL` from
+ * astro.config.mjs, so canonicals and the sitemap follow the same values as the
+ * generated asset URLs.
+ */
+const ORIGIN = (import.meta.env.SITE ?? 'https://f9xr.org').replace(/\/$/, '');
+const BASE = (import.meta.env.BASE_URL ?? '/quotyy/').replace(/\/$/, '');
+
+/** Deployment base path without the trailing slash: "" or "/quotyy". */
+export const basePath = BASE;
+
+/** Prefix a site path with the deployment base, e.g. "/features" → "/quotyy/features". */
+export function withBase(pathname: string): string {
+  if (!pathname || pathname === '/') return `${BASE}/`;
+  return `${BASE}${pathname.startsWith('/') ? pathname : `/${pathname}`}`;
+}
+
 export const site = {
   /** Product name, verbatim (PRD 21). */
   name: "F9XR's Quotyy",
@@ -23,8 +40,8 @@ export const site = {
 
   /** Homepage of the maker, https enforced (PRD 21). */
   home: 'https://f9xr.org',
-  /** Canonical host for this product (PRD 28.1). */
-  url: 'https://quotyy.f9xr.org',
+  /** Canonical product URL, including the deployment base path (PRD 28.1). */
+  url: `${ORIGIN}${BASE}`,
   phone: '+91 91234-42431',
   /** tel: form — digits only, with country code. */
   phoneHref: '+919123442431',

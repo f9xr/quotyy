@@ -1,15 +1,23 @@
 import { defineConfig } from 'astro/config';
+import basePath from './scripts/astro-base-path.mjs';
 
-// Canonical host per PRD 28.1. A custom subdomain is required so that
-// robots.txt / sitemap.xml sit at the root of the host (GitHub project
-// pages serve them under /quotyy/, where crawlers ignore them).
-const SITE = process.env.PUBLIC_SITE_URL ?? 'https://quotyy.f9xr.org';
+/**
+ * Canonical host and deployment path.
+ *
+ * `f9xr.org` is the account's GitHub Pages user site, so a project repository
+ * is served below it (`https://f9xr.org/quotyy/`). Override both values to move
+ * the product onto a dedicated subdomain:
+ *
+ *   PUBLIC_SITE_URL=https://quotyy.f9xr.org PUBLIC_BASE_PATH=/ npm run build
+ */
+const SITE = (process.env.PUBLIC_SITE_URL ?? 'https://f9xr.org').replace(/\/$/, '');
+const BASE = process.env.PUBLIC_BASE_PATH ?? '/quotyy/';
+const NORMALISED_BASE = `/${BASE.replace(/^\/|\/$/g, '')}/`.replace(/^\/\/$/, '/');
 
 export default defineConfig({
   output: 'static',
   site: SITE,
-  // base stays '/' because we deploy on a subdomain, not a project path.
-  base: '/',
+  base: NORMALISED_BASE,
   trailingSlash: 'ignore',
   build: {
     format: 'directory',
@@ -17,6 +25,7 @@ export default defineConfig({
     inlineStylesheets: 'auto',
   },
   devToolbar: { enabled: false },
+  integrations: [basePath(NORMALISED_BASE)],
   vite: {
     build: {
       // Keep the interactive islands small; see PRD 13.1 (JS budget).

@@ -1,6 +1,7 @@
 ---
 import DocLayout from '../layouts/DocLayout.astro';
 import Icon from '../components/Icon.astro';
+import { abs } from '../data/site';
 
 const steps = [
   {
@@ -88,7 +89,7 @@ const faq = [
     },
     {
       '@type': 'FAQPage',
-      '@id': 'https://quotyy.f9xr.org/how-it-works#faq',
+      '@id': abs('/how-it-works#faq'),
       mainEntity: faq.map((item) => ({
         '@type': 'Question',
         name: item.q,

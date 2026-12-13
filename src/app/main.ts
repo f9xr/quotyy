@@ -24,6 +24,9 @@ export type Ctx = {
 
 const app = qs<HTMLElement>('#app');
 
+/** Deployment base path with a trailing slash (Astro injects this). */
+const BASE = import.meta.env.BASE_URL ?? '/';
+
 let routeHandler: (() => void) | null = null;
 
 /**
@@ -57,9 +60,9 @@ function renderGate(providers: Providers, reason?: string) {
         </ul>
         ${reason ? `<p class="notice" role="alert"><span>${esc(reason)}</span></p>` : ''}
         <div class="app-gate__actions">
-          <a class="btn btn--primary" href="/app/?demo=1">Try the demo first</a>
+          <a class="btn btn--primary" href="${BASE}app/?demo=1">Try the demo first</a>
           <button type="button" class="btn btn--outline" data-sign-in>Continue with Puter</button>
-          <a class="btn btn--quiet" href="/">Back to the site</a>
+          <a class="btn btn--quiet" href="${BASE}">Back to the site</a>
         </div>
         <p class="micro">
           The demo uses sample quotes and stores nothing outside this browser.
@@ -160,7 +163,7 @@ function demoNotice(): string {
   return `<div class="notice" role="note">
       <span>
         <strong>Demo mode.</strong> Sample data, stored in this browser only. Nothing is sent
-        to Puter. <a href="/app/">Leave the demo</a>
+        to Puter. <a href="${BASE}app/">Leave the demo</a>
       </span>
     </div>`;
 }

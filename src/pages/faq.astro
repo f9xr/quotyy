@@ -1,5 +1,6 @@
 ---
 import DocLayout from '../layouts/DocLayout.astro';
+import { abs } from '../data/site';
 
 /** FAQ (PRD 28.4: FAQPage JSON-LD on the FAQ). Answers mirror the PRD. */
 const groups = [
@@ -110,7 +111,7 @@ const groups = [
   jsonLd={[
     {
       '@type': 'FAQPage',
-      '@id': 'https://quotyy.f9xr.org/faq#faq',
+      '@id': abs('/faq#faq'),
       mainEntity: groups.flatMap((group) =>
         group.items.map((item) => ({
           '@type': 'Question',

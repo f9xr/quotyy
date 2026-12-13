@@ -10,7 +10,13 @@
 import Icon from './Icon.astro';
 import { navigation, site } from '../data/site';
 
-const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
+const basePath = (import.meta.env.BASE_URL ?? '/').replace(/\/$/, '');
+const pagePath = Astro.url.pathname.replace(/\/$/, '') || '/';
+/* Compare links against the path inside the deployment base: "/quotyy/pricing" → "/pricing". */
+const pathname =
+  basePath && (pagePath === basePath || pagePath.startsWith(`${basePath}/`))
+    ? pagePath.slice(basePath.length) || '/'
+    : pagePath;
 
 function slug(label: string) {
   return label.toLowerCase().replace(/[^a-z0-9]+/g, '-');

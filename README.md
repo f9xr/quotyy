@@ -7,7 +7,7 @@ recommendation that shows its numbers.
 Built by **F9XR Team**. Astro static site on GitHub Pages, with Puter.js for sign-in,
 storage and AI. No server of ours holds your quotes.
 
-- Site: <https://quotyy.f9xr.org>
+- Site: <https://f9xr.org/quotyy>
 - Product docs: [`PRD.md`](./PRD.md)
 - Visual rules: [`DESIGN.md`](./DESIGN.md)
 
@@ -92,8 +92,12 @@ These are the places this build interprets the PRD/DESIGN pair. Each is easy to 
 9. **No analytics.** `site.analyticsEnabled` is `false`, so no consent banner is shown and
    `gpc.txt` claims exactly what the site does: nothing to opt out of because nothing is
    collected.
-10. **Canonical host is a subdomain.** `public/CNAME` pins `quotyy.f9xr.org` so
-    `robots.txt` and `sitemap.xml` sit at the host root (PRD 28.1).
+10. **Canonical host is the parent site path.** `f9xr.org` is the account's
+    GitHub Pages user site, so this project is served at `https://f9xr.org/quotyy/`.
+    `astro.config.mjs` sets `base: '/quotyy/'`, the `quotyy:base-path` integration
+    prefixes hand-written root-relative links, and `scripts/audit-consistency.mjs`
+    fails the build on any URL that escapes the base. To move to a dedicated
+    subdomain, build with `PUBLIC_SITE_URL=https://quotyy.f9xr.org PUBLIC_BASE_PATH=/`.
 
 ## Repository layout
 

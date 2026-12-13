@@ -7,4 +7,4 @@ Disallow: /app/
 Disallow: /vendor/reply/
 Disallow: /_astro/
 
-Sitemap: https://quotyy.f9xr.org/sitemap.xml
+Sitemap: https://f9xr.org/quotyy/sitemap.xml

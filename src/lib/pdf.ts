@@ -6,7 +6,7 @@
  */
 export async function pdfToText(file: File, maxPages = 20): Promise<string> {
   const pdfjs = await import('pdfjs-dist');
-  pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
+  pdfjs.GlobalWorkerOptions.workerSrc = `${import.meta.env.BASE_URL ?? '/'}pdf.worker.min.mjs`;
 
   const buffer = await file.arrayBuffer();
   const document = await pdfjs.getDocument({ data: new Uint8Array(buffer) }).promise;

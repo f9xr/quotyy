@@ -12,8 +12,10 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 
 const DIST = path.join(process.cwd(), 'dist');
-const SITE = process.env.PUBLIC_SITE_URL ?? 'https://quotyy.f9xr.org';
-const HOST = SITE.replace(/^https?:\/\//, '').replace(/\/$/, '');
+const SITE = (process.env.PUBLIC_SITE_URL ?? 'https://f9xr.org').replace(/\/$/, '');
+const BASE = (process.env.PUBLIC_BASE_PATH ?? '/quotyy').replace(/\/$/, '');
+const PRODUCT = `${SITE}${BASE}`;
+const HOST = SITE.replace(/^https?:\/\//, '');
 
 const NAP = {
   name: 'F9XR Team',
@@ -108,6 +110,21 @@ async function main() {
       fail('brand', `${label} references the github.io project URL`);
     }
 
+    /* Deployment base path: a root-relative URL without the prefix would 404. */
+    if (BASE) {
+      const stray = [...html.matchAll(/(?<![\w-])(?:href|src)="(\/(?!\/)[^"]*)"/g)]
+        .map((match) => match[1])
+        .filter((url) => url !== BASE && !url.startsWith(`${BASE}/`));
+      if (stray.length > 0) {
+        fail(
+          'base-path',
+          `${label} has ${stray.length} root-relative URL(s) outside ${BASE}/: ${stray
+            .slice(0, 3)
+            .join(', ')}`
+        );
+      }
+    }
+
     /* Encoding (patterns built from code points so this file is clean) */
     const mojibake = html.match(/[\u00e2][\u20ac\u2020]|[\u00c3][\u0080-\u00bf]/);
     if (mojibake) fail('encoding', `${label} contains a mojibake sequence "${mojibake[0]}"`);
@@ -172,7 +189,7 @@ async function main() {
     /* OG image file must exist */
     const ogImage = attr(html, /<meta property="og:image" content="([^"]+)"/);
     if (ogImage) {
-      const relative = ogImage.replace(SITE, '').replace(/^\//, '');
+      const relative = ogImage.replace(PRODUCT, '').replace(/^\//, '');
       try {
         await stat(path.join(DIST, relative));
       } catch {
@@ -224,7 +241,6 @@ async function main() {
     'icon-192.png',
     'icon-512.png',
     '.nojekyll',
-    'CNAME',
     '.well-known/gpc.json',
   ]) {
     try {
@@ -238,7 +254,7 @@ async function main() {
   if (gpc.gpc !== true) fail('privacy', 'gpc.json does not declare gpc: true');
 
   const robots = await readFile(path.join(DIST, 'robots.txt'), 'utf8');
-  if (!robots.includes(`${SITE}/sitemap.xml`)) {
+  if (!robots.includes(`${PRODUCT}/sitemap.xml`)) {
     fail('robots', 'robots.txt does not reference the sitemap');
   }
   if (!robots.includes('Disallow: /app/')) fail('robots', 'robots.txt does not disallow /app/');

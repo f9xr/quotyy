@@ -6,7 +6,7 @@
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
-import { site } from '../data/site';
+import { abs, site } from '../data/site';
 
 const hubs = [
   {
@@ -97,7 +97,7 @@ const features = [
   jsonLd={[
     {
       '@type': 'FAQPage',
-      '@id': 'https://quotyy.f9xr.org/#home-faq',
+      '@id': abs('/#home-faq'),
       mainEntity: [
         {
           '@type': 'Question',

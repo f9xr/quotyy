@@ -9,6 +9,14 @@
 
 const THEME_KEY = 'quotyy:theme';
 
+/** Deployment base path with a trailing slash, e.g. "/quotyy/" (Astro injects this). */
+const BASE = import.meta.env.BASE_URL ?? '/';
+
+/** Turn a site path such as "/features" into a deployable URL. */
+function siteUrl(pathname: string): string {
+  return `${BASE}${pathname.replace(/^\//, '')}`;
+}
+
 type Shortcut = {
   id: string;
   label: string;
@@ -288,9 +296,8 @@ async function loadPagefind() {
   if (pagefindTried) return pagefind;
   pagefindTried = true;
   try {
-    const base = import.meta.env.BASE_URL ?? '/';
-    const mod = await import(/* @vite-ignore */ `${base}pagefind/pagefind.js`);
-    await mod.options?.({ excerptLength: 24 });
+    const mod = await import(/* @vite-ignore */ `${BASE}pagefind/pagefind.js`);
+    await mod.options?.({ excerptLength: 24, basePath: `${BASE}pagefind/` });
     pagefind = mod;
   } catch {
     pagefind = null;
@@ -299,12 +306,14 @@ async function loadPagefind() {
 }
 
 function groupOf(url: string): string {
-  if (url.startsWith('/blog')) return 'Blog';
-  if (url.startsWith('/guides')) return 'Guides';
-  if (url.startsWith('/solutions')) return 'Solutions';
-  if (url.startsWith('/product')) return 'Product';
-  if (url === '/faq') return 'FAQ';
-  if (url.startsWith('/legal') || url.startsWith('/company')) return 'Company';
+  /* Pagefind reports paths from the site root; strip the deployment base. */
+  const path = BASE !== '/' && url.startsWith(BASE) ? `/${url.slice(BASE.length)}` : url;
+  if (path.startsWith('/blog')) return 'Blog';
+  if (path.startsWith('/guides')) return 'Guides';
+  if (path.startsWith('/solutions')) return 'Solutions';
+  if (path.startsWith('/product')) return 'Product';
+  if (path === '/faq') return 'FAQ';
+  if (path.startsWith('/legal') || path.startsWith('/company')) return 'Company';
   return 'Pages';
 }
 
@@ -340,7 +349,7 @@ async function runSearch(term: string) {
     fallback.textContent =
       'Search is built at deploy time and is unavailable in local dev. Browse every page on the Sitemap instead.';
     const link = document.createElement('a');
-    link.href = '/sitemap';
+    link.href = siteUrl('/sitemap');
     link.textContent = 'Open the sitemap';
     fallback.append(document.createElement('br'), link);
     resultsEl.append(fallback);
@@ -371,7 +380,7 @@ async function runSearch(term: string) {
 
     const link = document.createElement('a');
     link.className = 'search__result';
-    link.href = item.url;
+    link.href = siteUrl(item.url);
     link.setAttribute('role', 'option');
     link.setAttribute('aria-selected', index === 0 ? 'true' : 'false');
 
@@ -473,7 +482,7 @@ function fireShortcut(shortcut: Shortcut, event?: KeyboardEvent) {
       openHelp();
       break;
     case 'navigate':
-      if (action.href) window.location.href = action.href;
+      if (action.href) window.location.href = siteUrl(action.href);
       break;
     case 'toggle-theme':
       toggleTheme();

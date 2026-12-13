@@ -1,6 +1,7 @@
 ---
 import DocLayout from '../layouts/DocLayout.astro';
 import Icon from '../components/Icon.astro';
+import { abs } from '../data/site';
 
 const plans = [
   {
@@ -90,7 +91,7 @@ const faqs = [
   jsonLd={[
     {
       '@type': 'FAQPage',
-      '@id': 'https://quotyy.f9xr.org/pricing#faq',
+      '@id': abs('/pricing#faq'),
       mainEntity: faqs.map((item) => ({
         '@type': 'Question',
         name: item.q,

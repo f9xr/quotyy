@@ -6,26 +6,26 @@
 > Pages, with auth, storage and AI provided by Puter.js.
 
 ## Product
-- [Features](https://quotyy.f9xr.org/features): extraction, normalisation, landed cost, scoring, export
-- [How it works](https://quotyy.f9xr.org/how-it-works): describe, collect, compare
-- [Compare quotes](https://quotyy.f9xr.org/product/compare-quotes): the comparison table explained
-- [Vendor replies](https://quotyy.f9xr.org/product/vendor-replies): how vendors reply without an account
-- [Pricing](https://quotyy.f9xr.org/pricing): free plan, plans in validation
-- [FAQ](https://quotyy.f9xr.org/faq): privacy, cost, accuracy
+- [Features](https://f9xr.org/quotyy/features): extraction, normalisation, landed cost, scoring, export
+- [How it works](https://f9xr.org/quotyy/how-it-works): describe, collect, compare
+- [Compare quotes](https://f9xr.org/quotyy/product/compare-quotes): the comparison table explained
+- [Vendor replies](https://f9xr.org/quotyy/product/vendor-replies): how vendors reply without an account
+- [Pricing](https://f9xr.org/quotyy/pricing): free plan, plans in validation
+- [FAQ](https://f9xr.org/quotyy/faq): privacy, cost, accuracy
 
 ## Solutions
-- [Small business](https://quotyy.f9xr.org/solutions/small-business)
-- [Procurement teams](https://quotyy.f9xr.org/solutions/procurement-teams)
-- [Freelancers and events](https://quotyy.f9xr.org/solutions/freelancers-events)
-- [Printing and packaging](https://quotyy.f9xr.org/solutions/printing-packaging)
-- [IT hardware](https://quotyy.f9xr.org/solutions/it-hardware)
+- [Small business](https://f9xr.org/quotyy/solutions/small-business)
+- [Procurement teams](https://f9xr.org/quotyy/solutions/procurement-teams)
+- [Freelancers and events](https://f9xr.org/quotyy/solutions/freelancers-events)
+- [Printing and packaging](https://f9xr.org/quotyy/solutions/printing-packaging)
+- [IT hardware](https://f9xr.org/quotyy/solutions/it-hardware)
 
 ## Writing
-- [Blog](https://quotyy.f9xr.org/blog)
-- [Guides](https://quotyy.f9xr.org/guides)
+- [Blog](https://f9xr.org/quotyy/blog)
+- [Guides](https://f9xr.org/quotyy/guides)
 
 ## Company
-- [About F9XR Team](https://quotyy.f9xr.org/company/about)
-- [Contact](https://quotyy.f9xr.org/company/contact)
-- [Privacy](https://quotyy.f9xr.org/legal/privacy)
-- [Terms](https://quotyy.f9xr.org/legal/terms)
+- [About F9XR Team](https://f9xr.org/quotyy/company/about)
+- [Contact](https://f9xr.org/quotyy/company/contact)
+- [Privacy](https://f9xr.org/quotyy/legal/privacy)
+- [Terms](https://f9xr.org/quotyy/legal/terms)
