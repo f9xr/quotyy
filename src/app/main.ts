@@ -40,9 +40,58 @@ function go(route: string) {
   routeHandler?.();
 }
 
+/* ------------------------------------------------------------- failure UI */
+
+/** Providers for the current session, kept so the failure panel can report them. */
+let providers: Providers | null = null;
+
+/**
+ * Something went wrong before the app could render a screen. Show the reason,
+ * two escape hatches and the technical detail, instead of leaving a skeleton on
+ * screen with no explanation (the worst possible failure mode).
+ */
+function renderFailure(error: unknown, context: string) {
+  if (!app) return;
+
+  const message =
+    error instanceof Error ? error.message : typeof error === 'string' ? error : 'Unknown error';
+  const stack = error instanceof Error ? (error.stack ?? message) : message;
+
+  app.innerHTML = `
+    <div class="app-gate">
+      <div class="card app-gate__card">
+        <span class="icon-stage"><span class="app-gate__mark" aria-hidden="true">!</span></span>
+        <h1 class="app-gate__title">The app could not start</h1>
+        <p class="card__body">${esc(message)}</p>
+        <p class="micro">${esc(context)}. Nothing you have saved has been touched.</p>
+        <div class="app-gate__actions">
+          <button type="button" class="btn btn--primary" data-retry>Retry</button>
+          <a class="btn btn--outline" href="${BASE}app/?demo=1">Open the demo instead</a>
+          <a class="btn btn--quiet" href="${BASE}">Back to the site</a>
+        </div>
+        <details class="app-diag">
+          <summary class="micro">Technical detail</summary>
+          <p class="micro">
+            Base path: ${esc(BASE)} · Puter SDK: ${
+              typeof window.puter === 'object' ? 'loaded' : 'not loaded'
+            } · Mode: ${esc(providers?.kind ?? 'unknown')} · Secure context: ${String(
+              window.isSecureContext
+            )}
+          </p>
+          <pre class="micro app-diag__pre">${esc(stack)}</pre>
+        </details>
+      </div>
+    </div>
+  `;
+
+  qs('[data-retry]', app)?.addEventListener('click', () => {
+    void boot();
+  });
+}
+
 /* ---------------------------------------------------------------- sign-in */
 
-function renderGate(providers: Providers, reason?: string) {
+function renderGate(current: Providers, reason?: string) {
   if (!app) return;
   app.innerHTML = `
     <div class="app-gate">
@@ -72,15 +121,20 @@ function renderGate(providers: Providers, reason?: string) {
   `;
 
   qs('[data-sign-in]', app)?.addEventListener('click', async () => {
+    const button = qs<HTMLButtonElement>('[data-sign-in]', app);
+    if (button) {
+      button.disabled = true;
+      button.textContent = 'Opening Puter…';
+    }
     try {
-      await providers.auth.signIn();
-      if (await providers.auth.isSignedIn()) {
+      await current.auth.signIn();
+      if (await current.auth.isSignedIn()) {
         await boot({ keepRoute: true });
       } else {
-        renderGate(providers, 'Sign-in was not completed.');
+        renderGate(current, 'Puter sign-in was not completed. Allow the popup, then try again.');
       }
     } catch (error) {
-      renderGate(providers, error instanceof Error ? error.message : 'Sign-in failed.');
+      renderGate(current, error instanceof Error ? error.message : 'Sign-in failed.');
     }
   });
 }
@@ -421,24 +475,30 @@ async function renderNewRequest(ctx: Ctx) {
 async function route(ctx: Ctx) {
   const hash = window.location.hash.replace(/^#/, '') || '/';
 
-  if (hash === '/' || hash === '') {
-    await renderDashboard(ctx);
-    return;
-  }
-  if (hash === '/new') {
-    await renderNewRequest(ctx);
-    return;
-  }
+  try {
+    if (hash === '/' || hash === '') {
+      await renderDashboard(ctx);
+      return;
+    }
+    if (hash === '/new') {
+      await renderNewRequest(ctx);
+      return;
+    }
 
-  const compare = hash.match(/^\/request\/([^/]+)\/compare$/);
-  if (compare) {
-    await renderCompare(ctx, compare[1]);
-    return;
-  }
+    const compare = hash.match(/^\/request\/([^/]+)\/compare$/);
+    if (compare) {
+      await renderCompare(ctx, compare[1]);
+      return;
+    }
 
-  const detail = hash.match(/^\/request\/([^/]+)$/);
-  if (detail) {
-    await renderRequest(ctx, detail[1]);
+    const detail = hash.match(/^\/request\/([^/]+)$/);
+    if (detail) {
+      await renderRequest(ctx, detail[1]);
+      return;
+    }
+  } catch (error) {
+    // A view failed: say so and offer a way out rather than a blank screen.
+    renderFailure(error, 'A screen failed to load');
     return;
   }
 
@@ -452,21 +512,34 @@ async function route(ctx: Ctx) {
 async function boot(options?: { keepRoute?: boolean }) {
   if (!app) return;
 
-  const providers = createProviders();
-  const store = new Store(providers.db);
+  try {
+    await start(options);
+  } catch (error) {
+    // Never leave the skeleton on screen: sign-in, the SDK or storage failed.
+    renderFailure(error, 'Sign-in or storage did not respond');
+  }
+}
 
-  if (!(await providers.auth.isSignedIn())) {
+async function start(options?: { keepRoute?: boolean }) {
+  providers = createProviders();
+  const store = new Store(providers.db);
+  const current = providers;
+
+  if (!(await current.auth.isSignedIn())) {
     // Demo mode signs itself in; everything else shows the gate.
-    if (providers.kind === 'mock') {
-      await providers.auth.signIn();
+    if (current.kind === 'mock') {
+      await current.auth.signIn();
     } else {
-      renderGate(providers);
+      renderGate(current);
       return;
     }
   }
 
-  clear(app);
-  app.innerHTML = `<div class="app-loading"><div class="skeleton" style="height:2rem;width:12rem"></div>
+  const mount = app;
+  if (!mount) return;
+
+  clear(mount);
+  mount.innerHTML = `<div class="app-loading"><div class="skeleton" style="height:2rem;width:12rem"></div>
     <div class="skeleton" style="height:1rem;width:24rem"></div>
     <div class="skeleton" style="height:12rem;width:100%"></div></div>`;
 
@@ -474,9 +547,9 @@ async function boot(options?: { keepRoute?: boolean }) {
 
   const ctx: Ctx = {
     store,
-    providers,
+    providers: current,
     settings: { ...settings, weights: { ...DEFAULT_WEIGHTS, ...settings.weights } },
-    mount: app,
+    mount,
     go,
     async reload() {
       await route(ctx);

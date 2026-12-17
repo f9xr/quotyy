@@ -15,10 +15,33 @@ storage and AI. No server of ours holds your quotes.
 
 ```bash
 npm install
-npm run dev          # http://localhost:4321
+npm run dev           # http://localhost:4321/quotyy/
 npm run build         # prebuild generates OG cards + icons + pdf worker, then Pagefind
-npm run preview
+npm run preview       # http://localhost:4321/quotyy/
 ```
+
+### Deployment path
+
+The site ships as a **project** repository, so GitHub Pages serves it under
+`https://f9xr.org/quotyy/`. `astro.config.mjs` reads two variables:
+
+```bash
+PUBLIC_SITE_URL=https://f9xr.org        # origin, no trailing slash (default)
+PUBLIC_BASE_PATH=/quotyy/               # default; set `/` for a subdomain
+
+# Dedicated subdomain instead:
+PUBLIC_SITE_URL=https://quotyy.f9xr.org PUBLIC_BASE_PATH=/ npm run build
+```
+
+Everything that follows the base is derived at build time — canonical and OG URLs
+(`src/data/site.ts`), `sitemap.xml`, and the generated `robots.txt` / `ai.txt` endpoints.
+The `quotyy:base-path` integration rewrites hand-written root-relative `href`/`src`
+attributes, so pages can keep writing `/features`.
+
+If the app will not start, it now says so instead of showing a skeleton: the failure
+panel names the reason, prints the base path, SDK state and mode, and offers Retry,
+demo and back-to-site. `PUBLIC_PUTER_SRC` overrides the SDK URL for pinning or
+self-hosting.
 
 Useful extras:
 

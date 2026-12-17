@@ -39,16 +39,29 @@ declare global {
   }
 }
 
-const SCRIPT_SRC = 'https://js.puter.com/v2/';
+/**
+ * The Puter SDK URL. Override with PUBLIC_PUTER_SRC to pin a version or self-host
+ * the bundle (PRD 36 "script pinning"); the default is the versioned CDN build.
+ */
+const SCRIPT_SRC =
+  (import.meta.env.PUBLIC_PUTER_SRC as string | undefined) ?? 'https://js.puter.com/v2/';
 
 let loading: Promise<PuterGlobal> | null = null;
 
-/** Load the Puter SDK once and resolve with the global. */
+/** Give up after this long; a hung CDN must not hang the app. */
+const LOAD_TIMEOUT_MS = 15_000;
+
+/**
+ * Load the Puter SDK once and resolve with the global.
+ *
+ * The promise is only cached while it is pending or after it resolves: a failed
+ * load clears the cache so "Retry" can genuinely try again.
+ */
 export function loadPuter(): Promise<PuterGlobal> {
   if (window.puter) return Promise.resolve(window.puter);
   if (loading) return loading;
 
-  loading = new Promise<PuterGlobal>((resolve, reject) => {
+  const attempt = new Promise<PuterGlobal>((resolve, reject) => {
     const existing = document.querySelector<HTMLScriptElement>(
       `script[src^="${SCRIPT_SRC}"]`
     );
@@ -71,11 +84,38 @@ export function loadPuter(): Promise<PuterGlobal> {
     script.addEventListener('load', settle, { once: true });
     script.addEventListener(
       'error',
-      () => reject(new Error('Could not reach js.puter.com. Check your connection.')),
+      () =>
+        reject(
+          new Error(
+            `Could not load the Puter SDK from ${SCRIPT_SRC}. A network filter, an extension, an offline connection or a Content-Security-Policy blocked it.`
+          )
+        ),
       { once: true }
     );
     document.head.append(script);
   });
+
+  const guarded = attempt.then(
+    (puter) => puter,
+    (error: unknown) => {
+      loading = null;
+      throw error;
+    }
+  );
+
+  loading = Promise.race([
+    guarded,
+    new Promise<PuterGlobal>((_, reject) => {
+      setTimeout(() => {
+        loading = null;
+        reject(
+          new Error(
+            'Puter did not load within 15 seconds. Check your connection, then retry.'
+          )
+        );
+      }, LOAD_TIMEOUT_MS);
+    }),
+  ]);
 
   return loading;
 }

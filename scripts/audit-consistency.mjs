@@ -256,9 +256,17 @@ async function main() {
 
   const robots = await readFile(path.join(DIST, 'robots.txt'), 'utf8');
   if (!robots.includes(`${PRODUCT}/sitemap.xml`)) {
-    fail('robots', 'robots.txt does not reference the sitemap');
+    fail('robots', `robots.txt does not reference ${PRODUCT}/sitemap.xml`);
   }
-  if (!robots.includes('Disallow: /app/')) fail('robots', 'robots.txt does not disallow /app/');
+  // The disallow must match where the app actually lives (base-aware).
+  if (!robots.includes(`Disallow: ${BASE}/app/`)) {
+    fail('robots', `robots.txt does not disallow ${BASE}/app/`);
+  }
+
+  const aiTxt = await readFile(path.join(DIST, 'ai.txt'), 'utf8');
+  if (!aiTxt.includes(`Disallow: ${BASE}/app/`)) {
+    fail('ai.txt', `ai.txt does not disallow ${BASE}/app/`);
+  }
 
   report(files.length, sitemapUrls.length);
 }

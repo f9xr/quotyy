@@ -437,3 +437,27 @@
     font-size: 10pt;
   }
 }
+
+/* ---- Failure panel ----------------------------------------------------- */
+.app-diag {
+  margin-top: var(--space-1);
+  border-top: var(--border-hairline) solid var(--border-subtle);
+  padding-top: var(--space-1);
+}
+
+.app-diag summary {
+  cursor: pointer;
+  color: var(--muted-text);
+}
+
+.app-diag__pre {
+  margin-top: var(--space-1);
+  padding: var(--space-1);
+  max-height: 10rem;
+  overflow: auto;
+  border-radius: var(--radius-sm);
+  background-color: var(--canvas-sunken);
+  color: var(--soft-text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
