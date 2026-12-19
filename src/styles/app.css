@@ -812,3 +812,9 @@ tr.is-unmatched th {
   gap: var(--space-0-5);
   margin-top: auto;
 }
+
+/* A superseded quote stays readable but stops competing for attention. */
+.quote-card--superseded {
+  opacity: 0.72;
+  border-style: dashed;
+}

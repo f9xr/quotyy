@@ -8,8 +8,9 @@
  *
  * Every number comes from src/lib/domain; nothing here computes money itself.
  */
-import { formatMoney } from '../lib/domain/cost';
-import { FX_RATES } from '../lib/domain/fx';
+import { computeLandedCost, formatMoney } from '../lib/domain/cost';
+import { FX_RATES, rateBetween } from '../lib/domain/fx';
+import { latestVersions } from '../lib/domain/versions';
 import { compareQuotes, explainComparison } from '../lib/domain/scoring';
 import { splitAward } from '../lib/domain/split-award';
 import type { BuyingRequest, CriteriaWeights, Quote } from '../lib/domain/types';
@@ -27,6 +28,15 @@ const WEIGHT_LABELS: { key: keyof CriteriaWeights; label: string }[] = [
 
 const MULTIPLIERS = [0.5, 1, 2, 5];
 
+/** One readable sentence per converted currency. */
+function rateSentence(from: string, base: string): string {
+  const rate = rateBetween(from, base);
+  if (rate === null) return `${from} to ${base}: rate unavailable`;
+  // Tiny rates round to nothing useful, so state the inverse instead.
+  if (rate >= 0.1) return `1 ${from} = ${formatMoney(rate, base)}`;
+  return `1 ${base} = ${formatMoney(1 / rate, from)}`;
+}
+
 export async function renderCompare(ctx: Ctx, requestId: string) {
   const loaded = await ctx.store.request(requestId);
   if (!loaded) {
@@ -37,7 +47,11 @@ export async function renderCompare(ctx: Ctx, requestId: string) {
 
   const request: BuyingRequest = loaded;
   const quotes = await ctx.store.quotes(requestId);
-  const decision = await ctx.store.decision(requestId);
+  let decision = await ctx.store.decision(requestId);
+
+  // PRD 10.1: totals are reported in the user's base currency. The request's own
+  // currency is only the fallback when no base is configured.
+  const baseCurrency = ctx.settings.baseCurrency || request.currency;
 
   let weights: CriteriaWeights = { ...ctx.settings.weights };
   let priceOnly = false;
@@ -51,7 +65,7 @@ export async function renderCompare(ctx: Ctx, requestId: string) {
       : weights;
 
     const comparison = compareQuotes(request, quotes, effective, {
-      baseCurrency: request.currency,
+      baseCurrency,
       quantityMultiplier,
       excludeQuoteIds: excluded,
     });
@@ -86,11 +100,12 @@ export async function renderCompare(ctx: Ctx, requestId: string) {
         ${
           comparison.convertedCurrencies?.length
             ? `<div class="notice" role="note"><span>
-                 Converted to ${esc(comparison.baseCurrency)} at the rate dated ${esc(
-                   comparison.convertedCurrencies[0].asOf
-                 )}: ${comparison.convertedCurrencies
-                   .map((item) => `${esc(item.from)} → ${item.rate}`)
-                   .join(', ')}. The original figure is kept on each quote.
+                 Converted to ${esc(comparison.baseCurrency)} so every vendor is on one basis:
+                 ${comparison.convertedCurrencies
+                   .map((item) => esc(rateSentence(item.from, comparison.baseCurrency)))
+                   .join(', ')}
+                 (rates dated ${esc(comparison.convertedCurrencies[0].asOf)}). Each quote keeps its
+                 original figure.
                </span></div>`
             : ''
         }
@@ -141,7 +156,7 @@ export async function renderCompare(ctx: Ctx, requestId: string) {
                  }
                </section>`
             : `<div class="notice" role="note"><span>No quote can be ranked: every quote is either
-                 expired, missing requested items, or excluded by you.</span></div>`
+                 expired, unpriced, missing requested items, or excluded by you.</span></div>`
         }
 
         <section class="app-panel">
@@ -209,7 +224,7 @@ export async function renderCompare(ctx: Ctx, requestId: string) {
                       (entry) =>
                         `<td class="num ${entry.excluded ? 'is-dim' : ''} ${
                           entry.quoteId === comparison.cheapestQuoteId ? 'is-best' : ''
-                        }">${esc(formatMoney(entry.landed.total, entry.landed.currency))}${
+                        }">${entry.landed.total > 0 ? esc(formatMoney(entry.landed.total, entry.landed.currency)) : "—"}${
                           entry.landed.incomplete
                             ? `<span class="micro">incomplete: ${esc(entry.landed.missing.join(', '))}</span>`
                             : ''
@@ -266,7 +281,8 @@ export async function renderCompare(ctx: Ctx, requestId: string) {
                 ${MULTIPLIERS.map(
                   (value) => `<button type="button" class="segmented__item${
                     quantityMultiplier === value ? ' is-active' : ''
-                  }" data-multiplier="${value}">${value}×</button>`
+                  }" data-multiplier="${value}"
+                  aria-pressed="${quantityMultiplier === value}">${value}×</button>`
                 ).join('')}
               </div>
             </div>
@@ -398,7 +414,10 @@ export async function renderCompare(ctx: Ctx, requestId: string) {
                    Recorded: <strong>${esc(decision.vendorName)}</strong> on ${esc(formatDate(decision.decidedAt))}.
                    ${decision.reason ? `<br />Reason: ${esc(decision.reason)}` : ''}
                  </span></p>`
-              : `<form class="app-form" data-decision>
+              : comparison.ranked.filter((entry) => !entry.excluded).length === 0
+                ? `<p class="notice" role="note"><span>No quote can be awarded yet, so there is
+                     nothing to decide. Finish or fix a quote first.</span></p>`
+                : `<form class="app-form" data-decision>
                    <div class="form-grid form-grid--2">
                      <div class="field">
                        <label class="field__label" for="decision-vendor">Vendor</label>
@@ -442,14 +461,17 @@ export async function renderCompare(ctx: Ctx, requestId: string) {
   }
 
   function unitTable(): string {
-    const currency = request.currency;
+    // One row per requested item, one column per live vendor, every price in the
+    // comparison currency so a USD quote is not compared by its raw number.
+    const live = latestVersions(quotes);
+
     return `<div class="table-wrap">
       <table class="table">
-        <caption class="visually-hidden">Unit price per requested item, per vendor</caption>
+        <caption class="visually-hidden">Unit price per requested item, per vendor, in ${esc(baseCurrency)}</caption>
         <thead>
           <tr>
             <th scope="col">Item</th>
-            ${quotes
+            ${live
               .map((quote) => `<th scope="col" class="num">${esc(quote.vendorName || 'Unnamed')}</th>`)
               .join('')}
           </tr>
@@ -457,16 +479,24 @@ export async function renderCompare(ctx: Ctx, requestId: string) {
         <tbody>
           ${request.items
             .map((item) => {
-              const cells = quotes.map((quote) => {
+              const cells = live.map((quote) => {
                 const line = quote.lines.find((candidate) => candidate.requestItemId === item.id);
-                if (!line || line.quantity === null) return '<td class="num is-dim">—</td>';
+                if (!line || line.quantity === null || line.quantity === 0) {
+                  return '<td class="num is-dim">—</td>';
+                }
                 const amount =
                   line.lineTotal ?? (line.unitPrice !== null ? line.quantity * line.unitPrice : null);
                 if (amount === null) return '<td class="num is-dim">—</td>';
-                const perUnit = amount / line.quantity;
-                return `<td class="num">${esc(
-                  formatMoney(perUnit, quote.currency === currency ? currency : quote.currency)
-                )}<span class="micro"> / ${esc(line.unit ?? item.unit)}</span></td>`;
+
+                // Convert the whole line first, then divide: converting a single
+                // unit price and multiplying back drifts at small pack sizes.
+                const converted = computeLandedCost(
+                  { ...quote, lines: [line], taxes: [], shipping: 0, discounts: 0 },
+                  { baseCurrency }
+                ).total;
+                const perUnit = converted / line.quantity;
+
+                return `<td class="num">${esc(formatMoney(perUnit, baseCurrency))}<span class="micro"> / ${esc(line.unit ?? item.unit)}</span></td>`;
               });
 
               return `<tr>
@@ -571,7 +601,13 @@ export async function renderCompare(ctx: Ctx, requestId: string) {
       const select = qs<HTMLSelectElement>('#decision-vendor', ctx.mount)!;
       const reason = qs<HTMLInputElement>('#decision-reason', ctx.mount)!.value.trim();
       const quote = quotes.find((item) => item.id === select.value) as Quote | undefined;
-      if (!quote) return;
+      const awardable = comparison.ranked.find(
+        (entry) => entry.quoteId === select.value && !entry.excluded
+      );
+      if (!quote || !awardable) {
+        toast('That quote cannot be awarded, so nothing was recorded.', 'error');
+        return;
+      }
 
       await ctx.store.saveDecision({
         requestId: request.id,
@@ -580,6 +616,9 @@ export async function renderCompare(ctx: Ctx, requestId: string) {
         reason,
         decidedAt: new Date().toISOString(),
       });
+      // Re-read: draw() renders from this value, so a stale copy would keep
+      // showing the form for a decision that is already recorded.
+      decision = await ctx.store.decision(request.id);
       toast('Decision recorded.');
       draw();
     });
@@ -588,7 +627,7 @@ export async function renderCompare(ctx: Ctx, requestId: string) {
   draw();
 
   // Surface the rate date once, so a converted comparison is never unexplained.
-  if (quotes.some((quote) => quote.currency !== request.currency)) {
-    toast(`Converting to ${request.currency} at rates dated ${FX_RATES.asOf}.`);
+  if (quotes.some((quote) => quote.currency !== baseCurrency)) {
+    toast(`Showing totals in ${baseCurrency}, converted at rates dated ${FX_RATES.asOf}.`);
   }
 }

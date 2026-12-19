@@ -5,6 +5,7 @@
 import { AI_CONFIG, EXTRACTION_SYSTEM_PROMPT } from '../data/ai';
 import { computeLandedCost, detectFlags, formatMoney } from '../lib/domain/cost';
 import { emptyQuote, parseExtraction, toQuote } from '../lib/domain/extract';
+import { vendorKey } from '../lib/domain/versions';
 import type { BuyingRequest, Quote } from '../lib/domain/types';
 import { fileToText } from '../lib/pdf';
 import type { Ctx } from './main';
@@ -105,12 +106,20 @@ export async function renderRequest(ctx: Ctx, requestId: string) {
     const landed = computeLandedCost(quote, { baseCurrency: request.currency });
     const severe = quote.flags.filter((flag) => flag.severity !== 'info');
     const confidence = Math.round(quote.confidence * 100);
-    return `<article class="quote-card">
+
+    // An older revision stays visible for reference, but is marked so nobody
+    // reads it as the live quote (the comparison only ranks the newest).
+    const sameVendor = quotes.filter((item) => vendorKey(item) === vendorKey(quote));
+    const newestVersion = Math.max(...sameVendor.map((item) => item.version));
+    const superseded = quote.version < newestVersion;
+
+    return `<article class="quote-card${superseded ? ' quote-card--superseded' : ''}">
       <header class="quote-card__head">
         <div>
           <h3 class="quote-card__vendor">
             ${esc(quote.vendorName || 'Unnamed vendor')}
             ${quote.version > 1 ? `<span class="badge">v${quote.version}</span>` : ''}
+            ${superseded ? `<span class="badge badge--warn">Superseded by v${newestVersion}</span>` : ''}
           </h3>
           <p class="micro">
             ${esc(quote.sourceFileName ?? 'Pasted text')} · ${esc(formatDate(quote.quoteDate))}

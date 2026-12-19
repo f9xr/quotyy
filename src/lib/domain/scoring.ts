@@ -6,6 +6,7 @@
  */
 import { computeLandedCost, daysBetween, detectFlags, formatMoney } from './cost';
 import { FX_RATES, type FxTable } from './fx';
+import { latestVersions } from './versions';
 import type {
   BuyingRequest,
   Comparison,
@@ -145,9 +146,12 @@ export function compareQuotes(
   const quantityMultiplier = options.quantityMultiplier ?? 1;
   const excludedByUser = new Set(options.excludeQuoteIds ?? []);
 
-  const usable = quotes.filter(
-    (quote) => quote.status !== 'declined' && !excludedByUser.has(quote.id)
-  );
+  // Only the newest version of each vendor competes. Older revisions stay in the
+  // record for reference but must never be ranked alongside their successor: that
+  // would put one supplier in the table twice.
+  const live = latestVersions(quotes);
+
+  const usable = live.filter((quote) => quote.status !== 'declined');
 
   let landedById = new Map(
     usable.map((quote) => [
@@ -156,16 +160,6 @@ export function compareQuotes(
     ])
   );
 
-  // Quotes the user excluded still appear in the table, greyed out, so the
-  // consequence of excluding them stays visible instead of vanishing.
-  for (const quote of quotes) {
-    if (excludedByUser.has(quote.id) && !landedById.has(quote.id)) {
-      landedById.set(
-        quote.id,
-        computeLandedCost(quote, { baseCurrency, fx, quantityMultiplier })
-      );
-    }
-  }
 
   // Outliers need the whole set: flag anything under 40% of the median total.
   const totals = [...landedById.values()].map((cost) => cost.total).filter((n) => n > 0);
@@ -197,14 +191,21 @@ export function compareQuotes(
     const expired = flags.some((flag) => flag.type === 'expired');
     const incomplete = flags.some((flag) => flag.type === 'incomplete');
     const removedByUser = excludedByUser.has(quote.id);
-    const excluded = expired || incomplete || removedByUser;
+
+    // A quote with no priced lines has a total of zero, and zero wins every price
+    // comparison. It cannot be awarded: it is a record to finish, not an offer.
+    const unpriced = landed.itemsTotal <= 0 || landed.total <= 0;
+
+    const excluded = expired || incomplete || removedByUser || unpriced;
     const excludeReason = removedByUser
       ? 'Excluded in what-if mode'
       : expired
         ? 'Expired quote'
-        : incomplete
-          ? 'Omitted requested items, so the total is not comparable'
-          : undefined;
+        : unpriced
+          ? 'No prices on this quote yet'
+          : incomplete
+            ? 'Omitted requested items, so the total is not comparable'
+            : undefined;
 
     const costScore =
       lowestTotal > 0 && landed.total > 0
@@ -366,7 +367,9 @@ export function explainComparison(comparison: Comparison, quotes: Quote[]): stri
     lines.push(`Watch ${weakest.label.toLowerCase()}: ${weakest.detail}.`);
   }
 
-  const risks = quotes.flatMap((quote) =>
+  // Only the live quotes: a risk that belonged to a superseded revision should not
+  // be presented as an open risk of the current one.
+  const risks = latestVersions(quotes).flatMap((quote) =>
     quote.flags
       .filter((flag) => flag.severity !== 'info')
       .map((flag) => `${quote.vendorName}: ${flag.message}`)
