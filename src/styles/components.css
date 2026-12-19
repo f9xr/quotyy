@@ -1011,3 +1011,142 @@
     var(--accent-deep) 100%
   );
 }
+
+/* ---- Landing interface preview ---------------------------------------- */
+.preview-section {
+  padding-block: 0 var(--space-6);
+}
+
+.preview {
+  margin: 0;
+  border: var(--border-hairline) solid var(--border-strong);
+  border-radius: var(--radius-panel);
+  background-color: var(--surface-raised);
+  overflow: hidden;
+  max-width: 56rem;
+  margin-inline: auto;
+}
+
+.preview__chrome {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: var(--space-1) var(--space-2);
+  border-bottom: var(--border-hairline) solid var(--border-subtle);
+  background-color: var(--canvas-sunken);
+}
+
+.preview__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background-color: var(--border-strong);
+}
+
+.preview__url {
+  margin-left: var(--space-1);
+  font-size: var(--font-size-micro);
+  color: var(--muted-text);
+}
+
+.preview__body {
+  padding: var(--space-2) var(--space-2) var(--space-1);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.preview__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+}
+
+.preview__title {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  color: var(--text);
+}
+
+.preview__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-dense-label);
+  line-height: var(--line-height-dense-label);
+}
+
+.preview__table th,
+.preview__table td {
+  padding: var(--space-1) var(--space-1-5);
+  text-align: right;
+  border-bottom: var(--border-hairline) solid var(--border-subtle);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.preview__table th:first-child {
+  text-align: left;
+  color: var(--muted-text);
+  font-weight: var(--font-weight-regular);
+}
+
+.preview__table thead th {
+  color: var(--soft-text);
+  font-size: var(--font-size-micro);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: var(--font-weight-medium);
+}
+
+.preview__table tbody th {
+  color: var(--soft-text);
+}
+
+.preview__table td {
+  color: var(--text);
+}
+
+/* td carries a colour of its own, so the winner cell needs the extra weight. */
+.preview__table td.preview__best {
+  color: var(--action-soft);
+  font-weight: var(--font-weight-medium);
+}
+
+.preview__table td.preview__old {
+  color: var(--muted-text);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.preview__note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-0-5);
+  font-size: var(--font-size-micro);
+  color: var(--muted-text);
+}
+
+.preview__note svg {
+  flex: none;
+  color: var(--action-soft);
+}
+
+.preview__caption {
+  display: block;
+  padding: var(--space-1) var(--space-2) var(--space-2);
+  border-top: var(--border-hairline) solid var(--border-subtle);
+  background-color: var(--canvas-sunken);
+}
+
+@media (max-width: 34rem) {
+  .preview__table {
+    font-size: var(--font-size-micro);
+  }
+
+  .preview__table th,
+  .preview__table td {
+    padding: var(--space-1);
+  }
+}

@@ -461,3 +461,354 @@
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+/* ==========================================================================
+   App shell, advanced comparison UI, address book
+   ========================================================================== */
+
+/* ---- Section tabs ------------------------------------------------------ */
+.app-tabs {
+  display: flex;
+  gap: var(--space-0-5);
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-1);
+  border-bottom: var(--border-hairline) solid var(--border-subtle);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.app-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.app-tab {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-nav);
+  color: var(--muted-text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.app-tab:hover {
+  color: var(--text);
+  background-color: var(--surface-tint);
+}
+
+.app-tab--active,
+.app-tab--active:hover {
+  color: var(--ink);
+  background-color: var(--action);
+  font-weight: var(--font-weight-medium);
+}
+
+[data-theme='light'] .app-tab--active {
+  color: var(--ink);
+}
+
+/* ---- Assumptions banner ------------------------------------------------ */
+.assumptions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  margin-bottom: var(--space-2);
+  border: var(--border-hairline) dashed var(--action-soft);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-tint);
+}
+
+.assumptions .btn {
+  margin-left: auto;
+}
+
+/* ---- Weight hint under a label ---------------------------------------- */
+.weight__hint {
+  display: block;
+  font-weight: var(--font-weight-regular);
+}
+
+/* ---- Score bars in the comparison table -------------------------------- */
+.score-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  justify-content: flex-end;
+}
+
+.score-bar {
+  flex: 1;
+  min-width: 2rem;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background-color: var(--border-subtle);
+  overflow: hidden;
+}
+
+.score-bar__fill {
+  display: block;
+  height: 100%;
+  background-color: var(--action);
+  border-radius: var(--radius-pill);
+}
+
+.score.is-best,
+.is-best {
+  color: var(--action-soft);
+  font-weight: var(--font-weight-medium);
+}
+
+.compare-table__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-0-5);
+  margin-top: var(--space-0-5);
+}
+
+.compare-table__sticky {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background-color: var(--surface-raised);
+  box-shadow: 1px 0 0 var(--border-subtle);
+}
+
+.compare-table thead .compare-table__sticky {
+  z-index: 3;
+}
+
+.is-dim {
+  opacity: 0.45;
+}
+
+.compare-flags {
+  margin-top: var(--space-1);
+  padding-top: var(--space-1);
+  border-top: var(--border-hairline) solid var(--border-subtle);
+}
+
+.reason-list {
+  padding-left: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  color: var(--soft-text);
+  font-size: var(--font-size-nav);
+}
+
+/* ---- What-if controls -------------------------------------------------- */
+.whatif {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 48rem) {
+  .whatif {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  }
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: var(--radius-pill);
+  border: var(--border-hairline) solid var(--border-strong);
+  background-color: var(--canvas);
+}
+
+.segmented__item {
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-nav);
+  color: var(--soft-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.segmented__item:hover {
+  color: var(--text);
+}
+
+.segmented__item.is-active {
+  background-color: var(--action);
+  color: var(--ink);
+  font-weight: var(--font-weight-medium);
+}
+
+.check-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-0-5);
+}
+
+.check-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-0-5);
+  padding: var(--space-0-5) var(--space-1-5);
+  border-radius: var(--radius-pill);
+  border: var(--border-hairline) solid var(--border-strong);
+  font-size: var(--font-size-nav);
+  color: var(--soft-text);
+  cursor: pointer;
+}
+
+.check-chip.is-on {
+  border-color: var(--action);
+  background-color: var(--surface-tint);
+  color: var(--action-soft);
+}
+
+.check-chip input {
+  width: 0.9rem;
+  height: 0.9rem;
+  accent-color: var(--action);
+}
+
+/* ---- Split award ------------------------------------------------------- */
+.split-summary {
+  display: grid;
+  gap: var(--space-1);
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background-color: var(--canvas);
+  border: var(--border-hairline) solid var(--border-subtle);
+}
+
+.split-summary__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.split-summary__item strong {
+  font-size: var(--font-size-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.is-good {
+  color: var(--action-soft);
+}
+
+.is-warn {
+  color: var(--soft-text);
+}
+
+/* ---- Confidence meter on a quote card --------------------------------- */
+.confidence {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.confidence__bar {
+  flex: 1;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background-color: var(--border-subtle);
+  overflow: hidden;
+  max-width: 14rem;
+}
+
+.confidence__fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+}
+
+.confidence__fill--high {
+  background-color: var(--action);
+}
+
+.confidence__fill--mid {
+  background-color: var(--action-soft);
+}
+
+.confidence__fill--low {
+  background-color: var(--border-strong);
+}
+
+/* ---- Line matching ----------------------------------------------------- */
+.select--cell {
+  padding: var(--space-0-5) var(--space-1);
+  font-size: var(--font-size-dense-label);
+  min-width: 11rem;
+  max-width: 16rem;
+}
+
+tr.is-unmatched td,
+tr.is-unmatched th {
+  background-color: var(--surface-tint);
+}
+
+/* ---- Vendor address book ---------------------------------------------- */
+.vendor-grid {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 40rem) {
+  .vendor-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .vendor-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.vendor-card {
+  gap: var(--space-1-5);
+}
+
+.vendor-card__top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+}
+
+.vendor-card__mark {
+  font-size: var(--font-size-nav);
+  font-weight: var(--font-weight-medium);
+  color: var(--action-soft);
+}
+
+.vendor-card__id {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  align-items: flex-start;
+}
+
+.vendor-card__meta {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--font-size-nav);
+  color: var(--soft-text);
+  word-break: break-word;
+}
+
+.vendor-card__meta a {
+  color: var(--link);
+}
+
+.vendor-card__notes {
+  border-top: var(--border-hairline) solid var(--border-subtle);
+  padding-top: var(--space-1);
+}
+
+.vendor-card__actions {
+  display: flex;
+  gap: var(--space-0-5);
+  margin-top: auto;
+}

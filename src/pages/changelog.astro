@@ -4,6 +4,25 @@ import DocLayout from '../layouts/DocLayout.astro';
 /** Changelog: product and site changes, newest first. */
 const releases = [
   {
+    version: '0.2.0',
+    date: '2026-12-15',
+    title: 'Advanced comparison and the app sections',
+    note: 'What-if, split award, per-unit prices, multi-currency, vendor book and settings.',
+    changes: [
+      'What-if mode: change the quantity or exclude a vendor and the ranking updates, with the assumptions shown above the result',
+      'Split award: the cheapest vendor per line item, compared against the best single vendor on the same basis',
+      'Per-unit prices on one basis, so a per-box price cannot look cheaper than a per-piece one',
+      'Multi-currency: quotes in another currency are converted at a dated rate, and the rate is shown next to the converted total',
+      'Vendor address book: add, edit, tag and delete vendors',
+      'Settings: base currency, default weights, theme, corrections opt-in, export and delete everything',
+      'Quote revisions: a new version keeps the earlier figures instead of overwriting them',
+      'Line matching: confirm which requested item each vendor line belongs to',
+      'Duplicate a request to re-run the same purchase',
+      'Comparison table improvements: pinned first column, score bars, best-per-criterion highlighting, risk summary',
+      'Section tabs across the app, and a demo seed showing conversion, expiry and a split award',
+    ],
+  },
+  {
     version: '0.1.0',
     date: '2026-12-13',
     title: 'The website',

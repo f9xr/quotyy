@@ -172,7 +172,16 @@ export interface Decision {
 
 /** Landed cost breakdown, always computed in code (PRD 9.2, 10.1). */
 export interface LandedCost {
+  /** Currency the totals below are reported in (the comparison base). */
   currency: CurrencyCode;
+  /** The currency the vendor actually quoted, when it differs. */
+  originalCurrency?: CurrencyCode;
+  /** True when the figures were converted to `currency`. */
+  converted?: boolean;
+  /** Multiplier applied from originalCurrency to currency. */
+  rate?: number;
+  /** Date the rate is stated for. */
+  fxAsOf?: string;
   itemsTotal: number;
   taxesTotal: number;
   shipping: number;
@@ -211,4 +220,43 @@ export interface Comparison {
   cheapestQuoteId: string | null;
   bestValueQuoteId: string | null;
   generatedAt: string;
+  /** What-if assumptions applied to this comparison, if any. */
+  whatIf?: {
+    quantityMultiplier: number;
+    excludedQuoteIds: string[];
+  };
+  /** True when at least one quote was converted from another currency. */
+  convertedCurrencies?: { from: string; rate: number; asOf: string }[];
+}
+
+/** One line of a split award: the cheapest eligible vendor for a request item. */
+export interface SplitAwardLine {
+  requestItemId: string;
+  description: string;
+  quantity: number | null;
+  unit: string;
+  quoteId: string;
+  vendorName: string;
+  amount: number;
+  currency: CurrencyCode;
+}
+
+export interface SplitAward {
+  lines: SplitAwardLine[];
+  /** Total if every line went to its cheapest vendor. */
+  combinedTotal: number;
+  currency: CurrencyCode;
+  /**
+   * What the totals include. Always 'items': freight and tax are per-vendor and
+   * cannot be split, so a split award is compared on item subtotals only.
+   */
+  basis: 'items';
+  /** Cheapest single vendor that can supply everything, for comparison. */
+  bestSingleVendor: { quoteId: string; vendorName: string; total: number } | null;
+  /** combinedTotal minus the best single-vendor total (negative = saving). */
+  delta: number | null;
+  /** Items no eligible quote covers. */
+  uncovered: { description: string; quantity: number | null; unit: string }[];
+  /** How many vendors the award is spread across. */
+  vendorCount: number;
 }

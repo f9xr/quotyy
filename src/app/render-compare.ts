@@ -1,11 +1,20 @@
 /**
- * Comparison view (PRD 11.3 #4, FR-6.x): weights, ranked table, the "why"
- * panel and the decision record.
+ * Comparison view (PRD 11.3 #4, FR-6.x).
+ *
+ * Three things live here and they stay visually separate on purpose:
+ *   1. the ranking, with weights the user controls,
+ *   2. the assumptions (what-if quantity, excluded vendors) that change it,
+ *   3. the two readings of "cheapest": best value, and cheapest split across vendors.
+ *
+ * Every number comes from src/lib/domain; nothing here computes money itself.
  */
 import { formatMoney } from '../lib/domain/cost';
+import { FX_RATES } from '../lib/domain/fx';
 import { compareQuotes, explainComparison } from '../lib/domain/scoring';
+import { splitAward } from '../lib/domain/split-award';
 import type { BuyingRequest, CriteriaWeights, Quote } from '../lib/domain/types';
 import type { Ctx } from './main';
+import { appHeader } from './shell';
 import { csvEscape, download, esc, formatDate, qs, toast } from './ui';
 
 const WEIGHT_LABELS: { key: keyof CriteriaWeights; label: string }[] = [
@@ -16,6 +25,8 @@ const WEIGHT_LABELS: { key: keyof CriteriaWeights; label: string }[] = [
   { key: 'history', label: 'Vendor history' },
 ];
 
+const MULTIPLIERS = [0.5, 1, 2, 5];
+
 export async function renderCompare(ctx: Ctx, requestId: string) {
   const loaded = await ctx.store.request(requestId);
   if (!loaded) {
@@ -25,38 +36,44 @@ export async function renderCompare(ctx: Ctx, requestId: string) {
   }
 
   const request: BuyingRequest = loaded;
-
   const quotes = await ctx.store.quotes(requestId);
   const decision = await ctx.store.decision(requestId);
+
   let weights: CriteriaWeights = { ...ctx.settings.weights };
   let priceOnly = false;
+  let quantityMultiplier = 1;
+  let excluded: string[] = [];
+  let showUnitPrices = false;
 
   const draw = () => {
-    const effectiveWeights: CriteriaWeights = priceOnly
+    const effective: CriteriaWeights = priceOnly
       ? { cost: 100, leadTime: 0, paymentTerms: 0, warranty: 0, history: 0 }
       : weights;
 
-    const comparison = compareQuotes(request, quotes, effectiveWeights);
+    const comparison = compareQuotes(request, quotes, effective, {
+      baseCurrency: request.currency,
+      quantityMultiplier,
+      excludeQuoteIds: excluded,
+    });
     const reasons = explainComparison(comparison, quotes);
     const best = comparison.ranked.find((entry) => entry.quoteId === comparison.bestValueQuoteId);
     const cheapest = comparison.ranked.find((entry) => entry.quoteId === comparison.cheapestQuoteId);
+    const award = splitAward(request, quotes, comparison);
+    const assumptionsActive = quantityMultiplier !== 1 || excluded.length > 0;
 
     ctx.mount.innerHTML = `
-      <div class="app-head app-head--print">
-        <div class="app-head__text">
-          <p class="eyebrow">Comparison</p>
-          <h1>${esc(request.title)}</h1>
-          <p class="lede">
-            ${quotes.length} quote${quotes.length === 1 ? '' : 's'} · base currency ${esc(request.currency)} ·
-            required by ${esc(formatDate(request.requiredBy))}
-          </p>
-        </div>
-        <div class="app-head__actions">
+      ${appHeader({
+        eyebrow: 'Comparison',
+        title: esc(request.title),
+        lede: `${quotes.length} quote${quotes.length === 1 ? '' : 's'} · base currency ${esc(
+          comparison.baseCurrency
+        )} · required by ${esc(formatDate(request.requiredBy))}`,
+        section: 'requests',
+        actions: `
           <a class="btn btn--outline btn--sm" href="#/request/${esc(request.id)}">Back to quotes</a>
           <button type="button" class="btn btn--outline btn--sm" data-print>Print or save as PDF</button>
-          <button type="button" class="btn btn--outline btn--sm" data-csv>Export CSV</button>
-        </div>
-      </div>
+          <button type="button" class="btn btn--outline btn--sm" data-csv>Export CSV</button>`,
+      })}
 
       ${
         quotes.length === 0
@@ -66,6 +83,20 @@ export async function renderCompare(ctx: Ctx, requestId: string) {
                <a class="btn btn--primary" href="#/request/${esc(request.id)}">Add a quote</a>
              </div>`
           : `
+        ${
+          comparison.convertedCurrencies?.length
+            ? `<div class="notice" role="note"><span>
+                 Converted to ${esc(comparison.baseCurrency)} at the rate dated ${esc(
+                   comparison.convertedCurrencies[0].asOf
+                 )}: ${comparison.convertedCurrencies
+                   .map((item) => `${esc(item.from)} → ${item.rate}`)
+                   .join(', ')}. The original figure is kept on each quote.
+               </span></div>`
+            : ''
+        }
+
+        ${assumptionsActive ? assumptionsBar() : ''}
+
         <section class="app-panel">
           <div class="app-panel__head">
             <h2 class="app-panel__title">Weights</h2>
@@ -85,7 +116,7 @@ export async function renderCompare(ctx: Ctx, requestId: string) {
               </div>`
             ).join('')}
           </div>
-          <p class="micro">Weights are normalised across the criteria, so they do not need to add to 100.</p>
+          <p class="micro">Weights are normalised across the criteria, so they need not add to 100.</p>
         </section>
 
         ${
@@ -94,37 +125,45 @@ export async function renderCompare(ctx: Ctx, requestId: string) {
                  <span class="badge badge--winner">Best value</span>
                  <h2 class="recommendation__title">${esc(best.vendorName)}</h2>
                  <p class="recommendation__score">
-                   Score ${best.totalScore} · landed total
-                   ${esc(formatMoney(best.landed.total, best.landed.currency))}
+                   Score <strong>${best.totalScore}</strong> · landed total
+                   <strong>${esc(formatMoney(best.landed.total, best.landed.currency))}</strong>
                  </p>
-                 <ul role="list" class="check-list">
+                 <ul role="list" class="reason-list">
                    ${reasons.map((reason) => `<li>${esc(reason)}</li>`).join('')}
                  </ul>
                  ${
                    cheapest && best.quoteId !== cheapest.quoteId
-                     ? `<p class="micro">Cheapest separately: <strong>${esc(cheapest.vendorName)}</strong> at
-                        ${esc(formatMoney(cheapest.landed.total, cheapest.landed.currency))}.</p>`
+                     ? `<p class="micro">Cheapest separately:
+                          <strong>${esc(cheapest.vendorName)}</strong> at
+                          ${esc(formatMoney(cheapest.landed.total, cheapest.landed.currency))} —
+                          the trade-off is visible below, not hidden in the score.</p>`
                      : ''
                  }
                </section>`
-            : `<div class="notice" role="note"><span>No quote can be ranked: every quote is either expired or missing requested items.</span></div>`
+            : `<div class="notice" role="note"><span>No quote can be ranked: every quote is either
+                 expired, missing requested items, or excluded by you.</span></div>`
         }
 
         <section class="app-panel">
-          <h2 class="app-panel__title">Side by side</h2>
+          <div class="app-panel__head">
+            <h2 class="app-panel__title">Side by side</h2>
+            <span class="micro">Scores are 0-100 across these vendors, then weighted.</span>
+          </div>
           <div class="table-wrap">
             <table class="table compare-table">
-              <caption>Criteria are scored 0-100 across these vendors, then weighted.</caption>
+              <caption class="visually-hidden">Criteria scored per vendor, with landed totals and weighted scores</caption>
               <thead>
                 <tr>
-                  <th scope="col">Criterion</th>
+                  <th scope="col" class="compare-table__sticky">Criterion</th>
                   ${comparison.ranked
                     .map(
-                      (entry) => `<th scope="col">
+                      (entry) => `<th scope="col" class="${entry.excluded ? 'is-dim' : ''}">
                         ${esc(entry.vendorName || 'Unnamed')}
-                        ${entry.quoteId === comparison.bestValueQuoteId ? '<span class="badge badge--winner">Best value</span>' : ''}
-                        ${entry.quoteId === comparison.cheapestQuoteId ? '<span class="badge">Cheapest</span>' : ''}
-                        ${entry.excluded ? '<span class="badge badge--warn">Excluded</span>' : ''}
+                        <span class="compare-table__badges">
+                          ${entry.quoteId === comparison.bestValueQuoteId ? '<span class="badge badge--winner">Best value</span>' : ''}
+                          ${entry.quoteId === comparison.cheapestQuoteId ? '<span class="badge">Cheapest</span>' : ''}
+                          ${entry.excluded ? `<span class="badge badge--warn">${esc(entry.excludeReason ?? 'Excluded')}</span>` : ''}
+                        </span>
                       </th>`
                     )
                     .join('')}
@@ -133,12 +172,30 @@ export async function renderCompare(ctx: Ctx, requestId: string) {
               <tbody>
                 ${WEIGHT_LABELS.map(
                   ({ key, label }) => `<tr>
-                    <th scope="row">${esc(label)}</th>
+                    <th scope="row" class="compare-table__sticky">${esc(label)}</th>
                     ${comparison.ranked
                       .map((entry) => {
                         const criterion = entry.criteria.find((item) => item.key === key)!;
-                        return `<td>
-                          <span class="score">${Math.round(criterion.score)}</span>
+                        const isBest =
+                          !entry.excluded &&
+                          criterion.score >=
+                            Math.max(
+                              ...comparison.ranked
+                                .filter((candidate) => !candidate.excluded)
+                                .map(
+                                  (candidate) =>
+                                    candidate.criteria.find((item) => item.key === key)?.score ?? 0
+                                )
+                            ) -
+                              0.01 &&
+                          criterion.score > 0;
+                        return `<td class="${entry.excluded ? 'is-dim' : ''}">
+                          <span class="score-row">
+                            <span class="score-bar" aria-hidden="true">
+                              <span class="score-bar__fill" style="width:${Math.round(criterion.score)}%"></span>
+                            </span>
+                            <span class="score ${isBest ? 'is-best' : ''}">${Math.round(criterion.score)}</span>
+                          </span>
                           <span class="micro">${esc(criterion.detail)}</span>
                         </td>`;
                       })
@@ -146,11 +203,13 @@ export async function renderCompare(ctx: Ctx, requestId: string) {
                   </tr>`
                 ).join('')}
                 <tr class="compare-table__total">
-                  <th scope="row">Landed total</th>
+                  <th scope="row" class="compare-table__sticky">Landed total</th>
                   ${comparison.ranked
                     .map(
                       (entry) =>
-                        `<td class="num is-total">${esc(formatMoney(entry.landed.total, entry.landed.currency))}${
+                        `<td class="num ${entry.excluded ? 'is-dim' : ''} ${
+                          entry.quoteId === comparison.cheapestQuoteId ? 'is-best' : ''
+                        }">${esc(formatMoney(entry.landed.total, entry.landed.currency))}${
                           entry.landed.incomplete
                             ? `<span class="micro">incomplete: ${esc(entry.landed.missing.join(', '))}</span>`
                             : ''
@@ -159,19 +218,176 @@ export async function renderCompare(ctx: Ctx, requestId: string) {
                     .join('')}
                 </tr>
                 <tr>
-                  <th scope="row">Weighted score</th>
+                  <th scope="row" class="compare-table__sticky">Weighted score</th>
                   ${comparison.ranked
                     .map(
                       (entry) =>
-                        `<td class="num"><strong>${entry.totalScore}</strong>${
-                          entry.excluded ? `<span class="micro">${esc(entry.excludeReason ?? '')}</span>` : ''
-                        }</td>`
+                        `<td class="num ${entry.excluded ? 'is-dim' : ''} ${
+                          entry.quoteId === comparison.bestValueQuoteId ? 'is-best' : ''
+                        }"><strong>${entry.totalScore}</strong></td>`
                     )
                     .join('')}
                 </tr>
               </tbody>
             </table>
           </div>
+          ${
+            comparison.ranked.some((entry) => entry.quoteId && quotes.find((quote) => quote.id === entry.quoteId)?.flags.length)
+              ? `<ul role="list" class="flag-list compare-flags">
+                   ${comparison.ranked
+                     .map((entry) => {
+                       const quote = quotes.find((item) => item.id === entry.quoteId);
+                       const flags = quote?.flags ?? [];
+                       return flags.length > 0
+                         ? `<li class="micro"><strong>${esc(entry.vendorName)}:</strong>
+                              ${flags.map((flag) => esc(flag.message)).join(' ')}</li>`
+                         : '';
+                     })
+                     .join('')}
+                 </ul>`
+              : ''
+          }
+        </section>
+
+        <section class="app-panel">
+          <div class="app-panel__head">
+            <h2 class="app-panel__title">What if</h2>
+            ${assumptionsActive ? '<button type="button" class="btn btn--quiet btn--sm" data-reset-whatif>Reset</button>' : ''}
+          </div>
+          <p class="card__body">
+            Change the quantity or take a vendor out and the ranking updates. Vendor pricing is
+            assumed linear and freight is assumed fixed, so treat this as a sanity check, not a
+            quote.
+          </p>
+          <div class="whatif">
+            <div class="field">
+              <span class="field__label" id="qty-label">Quantity multiplier</span>
+              <div class="segmented" role="group" aria-labelledby="qty-label">
+                ${MULTIPLIERS.map(
+                  (value) => `<button type="button" class="segmented__item${
+                    quantityMultiplier === value ? ' is-active' : ''
+                  }" data-multiplier="${value}">${value}×</button>`
+                ).join('')}
+              </div>
+            </div>
+            <div class="field">
+              <span class="field__label" id="exclude-label">Exclude from the ranking</span>
+              <div class="check-chips" role="group" aria-labelledby="exclude-label">
+                ${comparison.ranked
+                  .map((entry) => {
+                    const on = excluded.includes(entry.quoteId);
+                    return `<label class="check-chip${on ? ' is-on' : ''}">
+                      <input type="checkbox" data-exclude="${esc(entry.quoteId)}" ${on ? 'checked' : ''} />
+                      <span>${esc(entry.vendorName || 'Unnamed')}</span>
+                    </label>`;
+                  })
+                  .join('')}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        ${
+          award
+            ? `<section class="app-panel">
+                 <div class="app-panel__head">
+                   <h2 class="app-panel__title">Split award</h2>
+                   <span class="badge">${award.vendorCount} vendor${award.vendorCount === 1 ? '' : 's'}</span>
+                 </div>
+                 <p class="card__body">
+                   Each line goes to the vendor who prices that line best. Both totals are
+                   <strong>item subtotals</strong>: freight and tax are charged per vendor, so they
+                   cannot be split and are left out of the comparison rather than guessed.
+                 </p>
+                 <div class="split-summary">
+                   <div class="split-summary__item">
+                     <span class="micro">Split total (items)</span>
+                     <strong>${esc(formatMoney(award.combinedTotal, award.currency))}</strong>
+                   </div>
+                   ${
+                     award.bestSingleVendor
+                       ? `<div class="split-summary__item">
+                            <span class="micro">Best single vendor, items (${esc(award.bestSingleVendor.vendorName)})</span>
+                            <strong>${esc(formatMoney(award.bestSingleVendor.total, award.currency))}</strong>
+                          </div>
+                          <div class="split-summary__item">
+                            <span class="micro">${
+                              award.delta === null
+                                ? 'Difference'
+                                : Math.abs(award.delta) < 0.01
+                                  ? 'Same as one vendor'
+                                  : award.delta < 0
+                                    ? 'Saving'
+                                    : 'Extra cost'
+                            }</span>
+                            <strong class="${
+                              award.delta === null || Math.abs(award.delta) < 0.01
+                                ? 'is-warn'
+                                : award.delta < 0
+                                  ? 'is-good'
+                                  : 'is-warn'
+                            }">
+                              ${
+                                award.delta === null || Math.abs(award.delta) < 0.01
+                                  ? '—'
+                                  : esc(formatMoney(Math.abs(award.delta), award.currency))
+                              }
+                            </strong>
+                          </div>`
+                       : `<div class="split-summary__item">
+                            <span class="micro">Best single vendor</span>
+                            <strong>None covers every item</strong>
+                          </div>`
+                   }
+                 </div>
+                 <div class="table-wrap">
+                   <table class="table">
+                     <caption class="visually-hidden">Cheapest vendor per requested item</caption>
+                     <thead>
+                       <tr>
+                         <th scope="col">Item</th>
+                         <th scope="col" class="num">Qty</th>
+                         <th scope="col">Cheapest at</th>
+                         <th scope="col" class="num">Amount</th>
+                       </tr>
+                     </thead>
+                     <tbody>
+                       ${award.lines
+                         .map(
+                           (line) => `<tr>
+                             <td>${esc(line.description)}</td>
+                             <td class="num">${line.quantity ?? '—'} ${esc(line.unit)}</td>
+                             <td>${esc(line.vendorName)}</td>
+                             <td class="num">${esc(formatMoney(line.amount, line.currency))}</td>
+                           </tr>`
+                         )
+                         .join('')}
+                     </tbody>
+                   </table>
+                 </div>
+                 ${
+                   award.uncovered.length > 0
+                     ? `<p class="micro">Not quoted by anyone eligible: ${award.uncovered
+                         .map((item) => esc(item.description))
+                         .join(', ')}.</p>`
+                     : ''
+                 }
+               </section>`
+            : ''
+        }
+
+        <section class="app-panel">
+          <div class="app-panel__head">
+            <h2 class="app-panel__title">Per-unit prices</h2>
+            <button type="button" class="btn btn--quiet btn--sm" data-toggle-units>
+              ${showUnitPrices ? 'Hide' : 'Show'}
+            </button>
+          </div>
+          <p class="card__body">
+            Vendors quote in different pack sizes. These are the unit prices on one basis, so a
+            per-box price cannot look cheaper than a per-piece one.
+          </p>
+          ${showUnitPrices ? unitTable() : ''}
         </section>
 
         <section class="app-panel">
@@ -210,10 +426,61 @@ export async function renderCompare(ctx: Ctx, requestId: string) {
       }
     `;
 
-    wire();
+    wire(comparison);
   };
 
-  function wire() {
+  function assumptionsBar(): string {
+    return `<div class="assumptions" role="status">
+      <span class="badge badge--warn">What-if</span>
+      <span class="micro">
+        ${quantityMultiplier !== 1 ? `Quantity × ${quantityMultiplier}. ` : ''}
+        ${excluded.length > 0 ? `${excluded.length} vendor${excluded.length === 1 ? '' : 's'} excluded.` : ''}
+        The ranking below reflects these assumptions, not the quotes as sent.
+      </span>
+      <button type="button" class="btn btn--quiet btn--sm" data-reset-whatif>Reset</button>
+    </div>`;
+  }
+
+  function unitTable(): string {
+    const currency = request.currency;
+    return `<div class="table-wrap">
+      <table class="table">
+        <caption class="visually-hidden">Unit price per requested item, per vendor</caption>
+        <thead>
+          <tr>
+            <th scope="col">Item</th>
+            ${quotes
+              .map((quote) => `<th scope="col" class="num">${esc(quote.vendorName || 'Unnamed')}</th>`)
+              .join('')}
+          </tr>
+        </thead>
+        <tbody>
+          ${request.items
+            .map((item) => {
+              const cells = quotes.map((quote) => {
+                const line = quote.lines.find((candidate) => candidate.requestItemId === item.id);
+                if (!line || line.quantity === null) return '<td class="num is-dim">—</td>';
+                const amount =
+                  line.lineTotal ?? (line.unitPrice !== null ? line.quantity * line.unitPrice : null);
+                if (amount === null) return '<td class="num is-dim">—</td>';
+                const perUnit = amount / line.quantity;
+                return `<td class="num">${esc(
+                  formatMoney(perUnit, quote.currency === currency ? currency : quote.currency)
+                )}<span class="micro"> / ${esc(line.unit ?? item.unit)}</span></td>`;
+              });
+
+              return `<tr>
+                <th scope="row">${esc(item.description)}</th>
+                ${cells.join('')}
+              </tr>`;
+            })
+            .join('')}
+        </tbody>
+      </table>
+    </div>`;
+  }
+
+  function wire(comparison: ReturnType<typeof compareQuotes>) {
     for (const input of Array.from(
       ctx.mount.querySelectorAll<HTMLInputElement>('[data-weight]')
     )) {
@@ -233,23 +500,57 @@ export async function renderCompare(ctx: Ctx, requestId: string) {
     qs<HTMLInputElement>('[data-price-only]', ctx.mount)?.addEventListener('change', (event) => {
       priceOnly = (event.target as HTMLInputElement).checked;
       draw();
-      if (!priceOnly) toast('Back to weighted scoring.');
     });
 
-    qs('[data-print]', ctx.mount)?.addEventListener('click', () => {
-      window.print();
+    for (const button of Array.from(
+      ctx.mount.querySelectorAll<HTMLElement>('[data-multiplier]')
+    )) {
+      button.addEventListener('click', () => {
+        quantityMultiplier = Number(button.dataset.multiplier);
+        draw();
+      });
+    }
+
+    for (const box of Array.from(ctx.mount.querySelectorAll<HTMLInputElement>('[data-exclude]'))) {
+      box.addEventListener('change', () => {
+        const id = box.dataset.exclude!;
+        excluded = box.checked ? [...new Set([...excluded, id])] : excluded.filter((item) => item !== id);
+        draw();
+      });
+    }
+
+    for (const button of Array.from(
+      ctx.mount.querySelectorAll<HTMLElement>('[data-reset-whatif]')
+    )) {
+      button.addEventListener('click', () => {
+        quantityMultiplier = 1;
+        excluded = [];
+        draw();
+        toast('What-if reset to the quotes as sent.');
+      });
+    }
+
+    qs('[data-toggle-units]', ctx.mount)?.addEventListener('click', () => {
+      showUnitPrices = !showUnitPrices;
+      draw();
     });
 
-    qs('[data-csv]', ctx.mount)?.addEventListener('click', async () => {
-      const comparison = compareQuotes(request, quotes, priceOnly ? { cost: 100, leadTime: 0, paymentTerms: 0, warranty: 0, history: 0 } : weights);
-      const rows = [['vendor', 'landed_total', 'currency', 'score', 'excluded', 'reason'].join(',')];
+    qs('[data-print]', ctx.mount)?.addEventListener('click', () => window.print());
+
+    qs('[data-csv]', ctx.mount)?.addEventListener('click', () => {
+      const rows: string[] = [
+        ['vendor', 'currency', 'landed_total', 'converted_from', 'rate', 'score', 'excluded', 'reason'].join(','),
+      ];
       for (const entry of comparison.ranked) {
+        const quote = quotes.find((item) => item.id === entry.quoteId);
         rows.push(
           [
             entry.vendorName,
-            entry.landed.total,
             entry.landed.currency,
-            entry.totalScore,
+            String(entry.landed.total),
+            entry.landed.converted ? (quote?.currency ?? '') : '',
+            entry.landed.rate !== undefined ? String(entry.landed.rate) : '',
+            String(entry.totalScore),
             entry.excluded ? 'yes' : 'no',
             entry.excludeReason ?? '',
           ]
@@ -285,4 +586,9 @@ export async function renderCompare(ctx: Ctx, requestId: string) {
   }
 
   draw();
+
+  // Surface the rate date once, so a converted comparison is never unexplained.
+  if (quotes.some((quote) => quote.currency !== request.currency)) {
+    toast(`Converting to ${request.currency} at rates dated ${FX_RATES.asOf}.`);
+  }
 }

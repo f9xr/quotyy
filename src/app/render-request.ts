@@ -8,6 +8,7 @@ import { emptyQuote, parseExtraction, toQuote } from '../lib/domain/extract';
 import type { BuyingRequest, Quote } from '../lib/domain/types';
 import { fileToText } from '../lib/pdf';
 import type { Ctx } from './main';
+import { appHeader } from './shell';
 import { csvEscape, download, esc, formatDate, qs, statusBadge, toast } from './ui';
 
 export async function renderRequest(ctx: Ctx, requestId: string) {
@@ -28,15 +29,15 @@ export async function renderRequest(ctx: Ctx, requestId: string) {
 
   const draw = () => {
     ctx.mount.innerHTML = `
-      <div class="app-head">
-        <div class="app-head__text">
-          <p class="eyebrow">Request ${statusBadge(request.status)}</p>
-          <h1>${esc(request.title)}</h1>
-          <p class="lede">${esc(request.description || 'No description')}</p>
-        </div>
-        <a class="btn btn--primary" href="#/request/${esc(request.id)}/compare">Compare quotes</a>
-        <a class="btn btn--quiet btn--sm" href="#/">Dashboard</a>
-      </div>
+      ${appHeader({
+        eyebrow: `Request ${statusBadge(request.status)}`,
+        title: esc(request.title),
+        lede: esc(request.description || 'No description'),
+        section: 'requests',
+        actions: `
+          <button type="button" class="btn btn--outline btn--sm" data-duplicate>Duplicate</button>
+          <a class="btn btn--primary" href="#/request/${esc(request.id)}/compare">Compare quotes</a>`,
+      })}
 
       <section class="app-panel">
         <h2 class="app-panel__title">What you asked for</h2>
@@ -101,19 +102,34 @@ export async function renderRequest(ctx: Ctx, requestId: string) {
   };
 
   function quoteCard(quote: Quote): string {
-    const landed = computeLandedCost(quote);
+    const landed = computeLandedCost(quote, { baseCurrency: request.currency });
     const severe = quote.flags.filter((flag) => flag.severity !== 'info');
+    const confidence = Math.round(quote.confidence * 100);
     return `<article class="quote-card">
       <header class="quote-card__head">
         <div>
-          <h3 class="quote-card__vendor">${esc(quote.vendorName || 'Unnamed vendor')}</h3>
-          <p class="micro">${esc(quote.sourceFileName ?? 'Pasted text')} · ${esc(formatDate(quote.quoteDate))} · valid until ${esc(formatDate(quote.validUntil))}</p>
+          <h3 class="quote-card__vendor">
+            ${esc(quote.vendorName || 'Unnamed vendor')}
+            ${quote.version > 1 ? `<span class="badge">v${quote.version}</span>` : ''}
+          </h3>
+          <p class="micro">
+            ${esc(quote.sourceFileName ?? 'Pasted text')} · ${esc(formatDate(quote.quoteDate))}
+            · valid until ${esc(formatDate(quote.validUntil))}
+            ${landed.converted ? ` · ${esc(quote.currency)} converted at ${landed.rate}` : ''}
+          </p>
         </div>
         <div class="quote-card__totals">
           <span class="quote-card__landed">${esc(formatMoney(landed.total, landed.currency))}</span>
           ${statusBadge(quote.status)}
         </div>
       </header>
+      <div class="confidence" title="Extraction confidence">
+        <span class="confidence__bar" aria-hidden="true">
+          <span class="confidence__fill confidence__fill--${confidence >= 80 ? 'high' : confidence >= 60 ? 'mid' : 'low'}"
+                style="width:${confidence}%"></span>
+        </span>
+        <span class="micro">${confidence}% confidence</span>
+      </div>
       <ul role="list" class="flag-list">
         ${
           quote.flags.length === 0
@@ -127,11 +143,12 @@ export async function renderRequest(ctx: Ctx, requestId: string) {
         }
       </ul>
       <footer class="quote-card__foot">
-        <span class="micro">${quote.lines.length} line item${quote.lines.length === 1 ? '' : 's'} · confidence ${Math.round(quote.confidence * 100)}%${landed.incomplete ? ` · incomplete: ${esc(landed.missing.join(', '))}` : ''}</span>
+        <span class="micro">${quote.lines.length} line item${quote.lines.length === 1 ? '' : 's'}${landed.incomplete ? ` · incomplete: ${esc(landed.missing.join(', '))}` : ''}</span>
         <span class="quote-card__actions">
           <button type="button" class="btn btn--quiet btn--sm" data-review="${esc(quote.id)}">
             ${severe.length > 0 ? 'Review' : 'Edit'}
           </button>
+          <button type="button" class="btn btn--quiet btn--sm" data-revise="${esc(quote.id)}">Add revision</button>
           <button type="button" class="btn btn--quiet btn--sm" data-delete="${esc(quote.id)}">Delete</button>
         </span>
       </footer>
@@ -173,6 +190,7 @@ export async function renderRequest(ctx: Ctx, requestId: string) {
             <thead>
               <tr>
                 <th scope="col">Description</th>
+                <th scope="col">Matches requested item</th>
                 <th scope="col" class="num">Qty</th>
                 <th scope="col" class="num">Unit price</th>
                 <th scope="col" class="num">Line total</th>
@@ -182,8 +200,22 @@ export async function renderRequest(ctx: Ctx, requestId: string) {
             <tbody>
               ${quote.lines
                 .map(
-                  (line, index) => `<tr>
+                  (line, index) => `<tr class="${line.requestItemId === null ? 'is-unmatched' : ''}">
                     <td>${esc(line.description)}</td>
+                    <td>
+                      <label class="visually-hidden" for="match-${index}">Requested item for ${esc(line.description)}</label>
+                      <select class="select select--cell" id="match-${index}" data-line-match="${index}">
+                        <option value=""${line.requestItemId === null ? ' selected' : ''}>Not matched</option>
+                        ${request.items
+                          .map(
+                            (item) =>
+                              `<option value="${esc(item.id)}"${
+                                line.requestItemId === item.id ? ' selected' : ''
+                              }>${esc(item.description)}</option>`
+                          )
+                          .join('')}
+                      </select>
+                    </td>
                     <td class="num"><input class="input input--cell" data-line="${index}" data-line-field="quantity" inputmode="decimal" value="${line.quantity ?? ''}" aria-label="Quantity for ${esc(line.description)}" /></td>
                     <td class="num"><input class="input input--cell" data-line="${index}" data-line-field="unitPrice" inputmode="decimal" value="${line.unitPrice ?? ''}" aria-label="Unit price for ${esc(line.description)}" /></td>
                     <td class="num">${line.lineTotal === null ? '—' : esc(formatMoney(line.lineTotal, quote.currency))}</td>
@@ -336,6 +368,34 @@ export async function renderRequest(ctx: Ctx, requestId: string) {
       draw();
     });
 
+    qs('[data-duplicate]', ctx.mount)?.addEventListener('click', async () => {
+      const copy = await ctx.store.duplicateRequest(request.id);
+      if (!copy) return;
+      toast('Request duplicated with the same items, ready for new quotes.');
+      ctx.go(`/request/${copy.id}`);
+    });
+
+    for (const button of Array.from(
+      ctx.mount.querySelectorAll<HTMLElement>('[data-revise]')
+    )) {
+      button.addEventListener('click', async () => {
+        const source = quotes.find((quote) => quote.id === button.dataset.revise);
+        if (!source) return;
+        const revised: Quote = {
+          ...source,
+          status: 'needs-review',
+          flags: [],
+          createdAt: new Date().toISOString(),
+        };
+        const saved = await ctx.store.addQuoteVersion(request.id, revised);
+        quotes = await ctx.store.quotes(request.id);
+        reviewing = saved.id;
+        toast(`Revision v${saved.version} created. Edit the figures, then confirm.`);
+        draw();
+        qs('#review', ctx.mount)?.scrollIntoView({ block: 'start' });
+      });
+    }
+
     const reviewForm = qs<HTMLFormElement>('[data-review-form]', ctx.mount);
     if (reviewForm) {
       const current = () => quotes.find((quote) => quote.id === reviewing)!;
@@ -388,6 +448,14 @@ export async function renderRequest(ctx: Ctx, requestId: string) {
           taxName || taxRate
             ? [{ name: taxName || 'Tax', rate: taxRate ? Number(taxRate) : null, amount: null }]
             : [];
+
+        // Line-to-item matching the user confirmed (FR-5.2).
+        for (const select of Array.from(
+          ctx.mount.querySelectorAll<HTMLSelectElement>('[data-line-match]')
+        )) {
+          const line = quote.lines[Number(select.dataset.lineMatch)];
+          if (line) line.requestItemId = select.value || null;
+        }
 
         quote.flags = detectFlags(quote, request.items.map((item) => item.id));
         await ctx.store.upsertQuote(request.id, quote);

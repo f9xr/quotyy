@@ -5,6 +5,7 @@
  * The cheapest quote and the best-value quote are reported separately, always.
  */
 import { computeLandedCost, daysBetween, detectFlags, formatMoney } from './cost';
+import { FX_RATES, type FxTable } from './fx';
 import type {
   BuyingRequest,
   Comparison,
@@ -16,6 +17,17 @@ import type {
 } from './types';
 import { DEFAULT_WEIGHTS } from './types';
 
+/** Assumptions a user can apply without editing the quotes (PRD FR-6.7). */
+export type CompareOptions = {
+  /** Report every landed total in this currency. Defaults to the request currency. */
+  baseCurrency?: string;
+  /** "What if I bought N times as much?" Linear pricing is assumed. */
+  quantityMultiplier?: number;
+  /** Quotes the user has taken out of the running. */
+  excludeQuoteIds?: string[];
+  fx?: FxTable;
+};
+
 const CRITERIA_LABELS: Record<keyof CriteriaWeights, string> = {
   cost: 'Landed total cost',
   leadTime: 'Lead time vs. required-by date',
@@ -25,6 +37,9 @@ const CRITERIA_LABELS: Record<keyof CriteriaWeights, string> = {
 };
 
 const clamp = (value: number, min = 0, max = 100) => Math.min(max, Math.max(min, value));
+
+/** Marker for "this criterion has no data yet", used to keep it out of the narrative. */
+const NO_HISTORY_DETAIL = 'No vendor history recorded yet';
 
 /** Credit days stated in a payment-terms string. 0 means payment on order. */
 export function creditDays(paymentTerms: string | null): number | null {
@@ -122,10 +137,35 @@ function median(values: number[]): number {
 export function compareQuotes(
   request: BuyingRequest,
   quotes: Quote[],
-  weights: CriteriaWeights = DEFAULT_WEIGHTS
+  weights: CriteriaWeights = DEFAULT_WEIGHTS,
+  options: CompareOptions = {}
 ): Comparison {
-  const usable = quotes.filter((quote) => quote.status !== 'declined');
-  const landedById = new Map(usable.map((quote) => [quote.id, computeLandedCost(quote)]));
+  const baseCurrency = options.baseCurrency ?? request.currency;
+  const fx = options.fx ?? FX_RATES;
+  const quantityMultiplier = options.quantityMultiplier ?? 1;
+  const excludedByUser = new Set(options.excludeQuoteIds ?? []);
+
+  const usable = quotes.filter(
+    (quote) => quote.status !== 'declined' && !excludedByUser.has(quote.id)
+  );
+
+  let landedById = new Map(
+    usable.map((quote) => [
+      quote.id,
+      computeLandedCost(quote, { baseCurrency, fx, quantityMultiplier }),
+    ])
+  );
+
+  // Quotes the user excluded still appear in the table, greyed out, so the
+  // consequence of excluding them stays visible instead of vanishing.
+  for (const quote of quotes) {
+    if (excludedByUser.has(quote.id) && !landedById.has(quote.id)) {
+      landedById.set(
+        quote.id,
+        computeLandedCost(quote, { baseCurrency, fx, quantityMultiplier })
+      );
+    }
+  }
 
   // Outliers need the whole set: flag anything under 40% of the median total.
   const totals = [...landedById.values()].map((cost) => cost.total).filter((n) => n > 0);
@@ -156,12 +196,15 @@ export function compareQuotes(
 
     const expired = flags.some((flag) => flag.type === 'expired');
     const incomplete = flags.some((flag) => flag.type === 'incomplete');
-    const excluded = expired || incomplete;
-    const excludeReason = expired
-      ? 'Expired quote'
-      : incomplete
-        ? 'Omitted requested items, so the total is not comparable'
-        : undefined;
+    const removedByUser = excludedByUser.has(quote.id);
+    const excluded = expired || incomplete || removedByUser;
+    const excludeReason = removedByUser
+      ? 'Excluded in what-if mode'
+      : expired
+        ? 'Expired quote'
+        : incomplete
+          ? 'Omitted requested items, so the total is not comparable'
+          : undefined;
 
     const costScore =
       lowestTotal > 0 && landed.total > 0
@@ -179,8 +222,10 @@ export function compareQuotes(
         score: costScore,
         weight: weights.cost,
         detail: `Landed total ${formatMoney(landed.total, landed.currency)}${
-          landed.incomplete ? ` (incomplete: ${landed.missing.join(', ')})` : ''
-        }`,
+          landed.converted
+            ? ` (converted from ${landed.originalCurrency} at ${landed.rate}, ${landed.fxAsOf})`
+            : ''
+        }${landed.incomplete ? ` (incomplete: ${landed.missing.join(', ')})` : ''}`,
       },
       {
         key: 'leadTime',
@@ -208,7 +253,7 @@ export function compareQuotes(
         label: CRITERIA_LABELS.history,
         score: 50, // No history data yet: neutral, never silently rewarding anyone.
         weight: weights.history,
-        detail: 'No vendor history recorded yet',
+        detail: NO_HISTORY_DETAIL,
       },
     ];
 
@@ -231,15 +276,41 @@ export function compareQuotes(
   const eligible = ranked.filter((entry) => !entry.excluded);
   const bestValue = [...eligible].sort((a, b) => b.totalScore - a.totalScore)[0];
 
+  // "Cheapest" must mean cheapest **that can actually be awarded**: an expired or
+  // incomplete quote cannot win, so it cannot wear the badge either.
+  const cheapestEligible = [...eligible]
+    .filter((entry) => entry.landed.total > 0)
+    .sort((a, b) => a.landed.total - b.landed.total)[0];
+
+  const convertedCurrencies = [
+    ...new Map(
+      [...landedById.values()]
+        .filter((cost) => cost.converted)
+        .map((cost) => [
+          cost.originalCurrency ?? '',
+          {
+            from: cost.originalCurrency ?? '',
+            rate: cost.rate ?? 1,
+            asOf: cost.fxAsOf ?? fx.asOf,
+          },
+        ])
+    ).values(),
+  ];
+
   return {
     requestId: request.id,
-    baseCurrency: request.currency,
+    baseCurrency,
     weights,
+    whatIf: {
+      quantityMultiplier,
+      excludedQuoteIds: [...excludedByUser],
+    },
+    convertedCurrencies,
     ranked: [...ranked].sort((a, b) => {
       if (a.excluded !== b.excluded) return a.excluded ? 1 : -1;
       return b.totalScore - a.totalScore;
     }),
-    cheapestQuoteId: cheapest?.id ?? null,
+    cheapestQuoteId: cheapestEligible?.quoteId ?? null,
     bestValueQuoteId: bestValue?.quoteId ?? null,
     generatedAt: new Date().toISOString(),
   };
@@ -278,16 +349,19 @@ export function explainComparison(comparison: Comparison, quotes: Quote[]): stri
     );
   }
 
-  const strongest = [...best.criteria]
-    .filter((criterion) => criterion.weight > 0)
-    .sort((a, b) => b.score - a.score)[0];
+  // A criterion with no data behind it (vendor history today) is neutral by
+  // definition: saying "watch vendor history" when nobody has any is noise, not
+  // analysis.
+  const withData = best.criteria.filter(
+    (criterion) => criterion.weight > 0 && criterion.detail !== NO_HISTORY_DETAIL
+  );
+
+  const strongest = [...withData].sort((a, b) => b.score - a.score)[0];
   if (strongest && strongest.score >= 80) {
     lines.push(`Its strongest criterion is ${strongest.label.toLowerCase()}: ${strongest.detail}.`);
   }
 
-  const weakest = [...best.criteria]
-    .filter((criterion) => criterion.weight > 0)
-    .sort((a, b) => a.score - b.score)[0];
+  const weakest = [...withData].sort((a, b) => a.score - b.score)[0];
   if (weakest && weakest.score < 60) {
     lines.push(`Watch ${weakest.label.toLowerCase()}: ${weakest.detail}.`);
   }

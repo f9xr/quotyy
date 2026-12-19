@@ -76,14 +76,36 @@ mismatch with the vendor's printed total becomes a visible flag instead of a wro
 
 ## App flows that work today
 
-1. **Sign in** with Puter, or take the demo.
+1. **Sign in** with Puter, or take the demo (which can seed a full sample comparison).
 2. **New request** — free text, then "Structure with AI" proposes line items you can edit.
+   A finished request can be duplicated when the same purchase comes round again.
 3. **Add a quote** — paste text, or upload a PDF (parsed in the browser with pdf.js), TXT,
    CSV or Markdown. Extraction is schema-validated against `extractionSchema`; invalid
    replies are refused rather than guessed at.
-4. **Review** — edit fields and line prices, recompute the landed total live, then confirm.
-5. **Compare** — weights you control, ranked table, cheapest and best-value shown
-   separately, plain-language reasoning, decision record, CSV export and print-to-PDF.
+4. **Review** — edit fields and line prices, link each vendor line to the requested item it
+   satisfies, recompute the landed total live, then confirm. A vendor who re-quotes creates
+   a new version: the earlier figures stay in the history.
+5. **Compare** — weights you control, pinned first column, score bars, best-per-criterion
+   highlighting, cheapest and best-value shown separately, plain-language reasoning,
+   decision record, CSV export and print-to-PDF.
+6. **Ask what if** — scale the quantity or exclude a vendor; the ranking, the split award
+   and the reasoning all update, with the assumptions stated above the result.
+7. **Split award** — the cheapest vendor per line item, compared against the best single
+   vendor on the same basis (item subtotals, because freight and tax cannot be split).
+8. **Per-unit prices** — one basis for every vendor, so pack sizes cannot flatter a price.
+9. **Multi-currency** — a quote in USD sits in the same table as one in INR, converted at a
+   dated rate that is printed next to the converted total.
+10. **Vendors and settings** — an address book, plus base currency, default weights, theme,
+    corrections opt-in, full export and delete-everything.
+
+### Money rules worth knowing
+
+- `computeLandedCost` converts with the table in `src/lib/domain/fx.ts` **and reports the
+  rate and its date**; a converted figure without its rate is not defensible in a review.
+- "Cheapest" only ever refers to a quote that can actually be awarded. An expired or
+  incomplete quote cannot wear the badge, even if it is the lowest number.
+- What-if pricing is explicitly an assumption: linear item pricing, fixed freight. The UI
+  says so next to the controls rather than presenting it as a quote.
 
 ## Deliberate decisions and deviations
 

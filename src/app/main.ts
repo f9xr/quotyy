@@ -12,6 +12,9 @@ import { Store } from './store';
 import { clear, esc, formatDate, qs, statusBadge, toast } from './ui';
 import { renderRequest } from './render-request';
 import { renderCompare } from './render-compare';
+import { renderVendors } from './render-vendors';
+import { renderSettings } from './render-settings';
+import { appHeader } from './shell';
 
 export type Ctx = {
   store: Store;
@@ -155,7 +158,8 @@ async function renderDashboard(ctx: Ctx) {
           </td>
           <td>${statusBadge(request.status)}</td>
           <td class="num">${esc(formatDate(request.requiredBy))}</td>
-          <td>
+          <td class="num">
+            <a class="btn btn--quiet btn--sm" href="#/request/${esc(request.id)}">Quotes</a>
             <a class="btn btn--quiet btn--sm" href="#/request/${esc(request.id)}/compare">Compare</a>
           </td>
         </tr>`
@@ -163,15 +167,15 @@ async function renderDashboard(ctx: Ctx) {
     .join('');
 
   ctx.mount.innerHTML = `
-    <div class="app-head">
-      <div class="app-head__text">
-        <p class="eyebrow">${ctx.providers.kind === 'mock' ? 'Demo mode' : 'Your workspace'}</p>
-        <h1>Requests</h1>
-        <p class="lede">One request per purchase. Quotes, comparisons and the decision stay together.</p>
-      </div>
-      <a class="btn btn--primary" href="#/new">New request</a>
-      <button type="button" class="btn btn--outline btn--sm" data-export>Export JSON</button>
-    </div>
+    ${appHeader({
+      eyebrow: ctx.providers.kind === 'mock' ? 'Demo mode' : 'Your workspace',
+      title: 'Requests',
+      lede: 'One request per purchase. Quotes, comparisons and the decision stay together.',
+      section: 'requests',
+      actions: `
+        <button type="button" class="btn btn--outline btn--sm" data-export>Export JSON</button>
+        <a class="btn btn--primary" href="#/new">New request</a>`,
+    })}
 
     ${ctx.providers.kind === 'mock' ? demoNotice() : ''}
 
@@ -182,6 +186,13 @@ async function renderDashboard(ctx: Ctx) {
              <h2>No requests yet</h2>
              <p class="lede">Describe what you need, or upload quotes you already have.</p>
              <a class="btn btn--primary" href="#/new">Create the first request</a>
+             ${
+               ctx.providers.kind === 'mock'
+                 ? `<button type="button" class="btn btn--outline" data-seed>Load sample data</button>
+                    <p class="micro">Three vendors, two items, one quote in USD and one expired —
+                    enough to see conversion, exclusion and the split award.</p>`
+                 : ''
+             }
            </div>`
         : `<div class="table-wrap">
              <table class="table app-table">
@@ -201,7 +212,11 @@ async function renderDashboard(ctx: Ctx) {
 
     <section class="app-secondary">
       <h2 class="app-secondary__title">Vendors</h2>
-      <p class="micro">${vendors.length} saved. Vendors are optional until you send requests.</p>
+      <p class="micro">
+        ${vendors.length === 0 ? 'None saved yet.' : `${vendors.length} saved.`}
+        Vendors are optional until you send requests.
+        <a href="#/vendors">${vendors.length === 0 ? 'Add one' : 'Manage the address book'}</a>
+      </p>
     </section>
   `;
 
@@ -210,6 +225,13 @@ async function renderDashboard(ctx: Ctx) {
     const { download } = await import('./ui');
     download('quotyy-export.json', json, 'application/json');
     toast('Account export downloaded.');
+  });
+
+  qs('[data-seed]', ctx.mount)?.addEventListener('click', async () => {
+    const { seedDemoData } = await import('./demo-data');
+    const id = await seedDemoData(ctx.store);
+    toast('Sample request created.');
+    go(`/request/${id}/compare`);
   });
 }
 
@@ -482,6 +504,14 @@ async function route(ctx: Ctx) {
     }
     if (hash === '/new') {
       await renderNewRequest(ctx);
+      return;
+    }
+    if (hash === '/vendors') {
+      await renderVendors(ctx);
+      return;
+    }
+    if (hash === '/settings') {
+      await renderSettings(ctx);
       return;
     }
 

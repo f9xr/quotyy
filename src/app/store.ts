@@ -67,6 +67,25 @@ export class Store {
     return record;
   }
 
+  async updateVendor(
+    id: string,
+    patch: Partial<Omit<Vendor, 'id' | 'createdAt'>>
+  ): Promise<void> {
+    const vendors = await this.vendors();
+    await this.db.set(
+      KEYS.vendors,
+      vendors.map((vendor) => (vendor.id === id ? { ...vendor, ...patch } : vendor))
+    );
+  }
+
+  async deleteVendor(id: string): Promise<void> {
+    const vendors = await this.vendors();
+    await this.db.set(
+      KEYS.vendors,
+      vendors.filter((vendor) => vendor.id !== id)
+    );
+  }
+
   /* ------------------------------------------------------------- requests */
 
   async requests(): Promise<BuyingRequest[]> {
@@ -113,6 +132,48 @@ export class Store {
     };
     await this.saveRequest(request);
     return request;
+  }
+
+  /** Duplicate a request into a fresh, empty one (PRD FR-2.6). */
+  async duplicateRequest(id: string): Promise<BuyingRequest | null> {
+    const source = await this.request(id);
+    if (!source) return null;
+
+    const copy = await this.createRequest({
+      title: `${source.title} (copy)`,
+      description: source.description,
+      items: source.items.map((item, index) => ({
+        ...item,
+        id: `it_copy_${index}_${Date.now().toString(36)}`,
+      })),
+      deliveryLocation: source.deliveryLocation,
+      requiredBy: source.requiredBy,
+      quoteDeadline: source.quoteDeadline,
+      currency: source.currency,
+    });
+
+    return { ...copy, vendorIds: source.vendorIds };
+  }
+
+  /**
+   * Add a revised quote as a new version (PRD FR-4.6). The earlier version stays
+   * in the history instead of being overwritten.
+   */
+  async addQuoteVersion(requestId: string, quote: Quote): Promise<Quote> {
+    const quotes = await this.quotes(requestId);
+    const previous = quotes.filter((item) => item.vendorName === quote.vendorName);
+    const version = previous.reduce((max, item) => Math.max(max, item.version), 0) + 1;
+
+    const revised: Quote = {
+      ...quote,
+      id: newId('q_'),
+      version,
+      supersedes: previous.sort((a, b) => b.version - a.version)[0]?.id ?? null,
+      createdAt: new Date().toISOString(),
+    };
+
+    await this.saveQuotes(requestId, [...quotes, revised]);
+    return revised;
   }
 
   async deleteRequest(id: string): Promise<void> {

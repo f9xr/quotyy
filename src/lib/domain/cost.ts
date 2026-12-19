@@ -4,9 +4,24 @@
  * Every number here is produced by plain code. The model never contributes a
  * total to these functions; it only supplies the fields it read.
  */
+import { FX_RATES, rateBetween, type FxTable } from './fx';
 import type { LandedCost, Quote, QuoteFlag } from './types';
 
 const round = (value: number) => Math.round(value * 100) / 100;
+
+export type LandedCostOptions = {
+  /** Currency to report in. Defaults to the quote's own currency. */
+  baseCurrency?: string;
+  /** Rates to use when converting. Defaults to the bundled dated table. */
+  fx?: FxTable;
+  /**
+   * What-if multiplier applied to quantities (PRD FR-6.7). Vendor pricing is
+   * assumed linear, freight is assumed fixed and tax follows the item subtotal
+   * when it is stated as a rate: that is an assumption, and the comparison says
+   * so rather than presenting it as a quote.
+   */
+  quantityMultiplier?: number;
+};
 
 /**
  * Landed Total = Σ(qty × unit price) + taxes + shipping + fees − discounts
@@ -14,8 +29,16 @@ const round = (value: number) => Math.round(value * 100) / 100;
  * Tax handling: when a tax line has an explicit amount we use it. When it only
  * has a rate we compute it from the item subtotal and mark the total as
  * computed rather than quoted.
+ *
+ * When a base currency is given and the quote is in another currency, every
+ * component is converted at the stated rate so mixed-currency comparisons work
+ * (FR-5.3). The original currency and the rate are reported back with the
+ * result, because a converted number without its rate is not defensible.
  */
-export function computeLandedCost(quote: Quote): LandedCost {
+export function computeLandedCost(
+  quote: Quote,
+  options: LandedCostOptions = {}
+): LandedCost {
   const missing: string[] = [];
 
   let itemsTotal = 0;
@@ -59,21 +82,48 @@ export function computeLandedCost(quote: Quote): LandedCost {
     missing.push('tax');
   }
 
+  const multiplier = options.quantityMultiplier ?? 1;
+
+  if (multiplier !== 1 && quote.lines.length > 0) {
+    // Scale items and anything that scales with them; freight does not scale.
+    itemsTotal *= multiplier;
+    taxesTotal = 0;
+    for (const tax of quote.taxes) {
+      if (tax.rate !== null) taxesTotal += itemsTotal * tax.rate;
+      else if (tax.amount !== null) taxesTotal += tax.amount * multiplier;
+    }
+  }
+
   const shipping = quote.shipping ?? 0;
   if (quote.shipping === null) {
     missing.push('shipping or delivery cost');
   }
 
-  const discounts = quote.discounts ?? 0;
-  const total = round(itemsTotal + taxesTotal + shipping - discounts);
+  const discounts = (quote.discounts ?? 0) * multiplier;
+  const rawTotal = itemsTotal + taxesTotal + shipping - discounts;
+
+  const base = options.baseCurrency ?? quote.currency;
+  const fx = options.fx ?? FX_RATES;
+  const rate = rateBetween(quote.currency, base, fx);
+
+  if (rate === null) {
+    missing.push(`exchange rate from ${quote.currency} to ${base}`);
+  }
+
+  const factor = rate ?? 1;
+  const converted = quote.currency !== base;
 
   return {
-    currency: quote.currency,
-    itemsTotal: round(itemsTotal),
-    taxesTotal: round(taxesTotal),
-    shipping: round(shipping),
-    discounts: round(discounts),
-    total,
+    currency: base,
+    originalCurrency: quote.currency,
+    converted,
+    rate: converted ? round(factor * 1_000) / 1_000 : undefined,
+    fxAsOf: converted ? fx.asOf : undefined,
+    itemsTotal: round(itemsTotal * factor),
+    taxesTotal: round(taxesTotal * factor),
+    shipping: round(shipping * factor),
+    discounts: round(discounts * factor),
+    total: round(rawTotal * factor),
     incomplete: missing.length > 0,
     missing,
   };
@@ -103,7 +153,7 @@ export function detectFlags(
   today = new Date()
 ): QuoteFlag[] {
   const flags: QuoteFlag[] = [];
-  const landed = computeLandedCost(quote);
+  const landed = computeLandedCost(quote, { baseCurrency: quote.currency });
 
   if (quote.statedTotal !== null && Math.abs(quote.statedTotal - landed.total) > 1) {
     flags.push({
